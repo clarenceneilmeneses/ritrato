@@ -94,7 +94,7 @@ body.past-hero .nav { opacity: 1; transform: none; pointer-events: auto; }
 .hero { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
 .hero-photos { position: absolute; inset: 0; perspective: 1000px; }
 .hp { position: absolute; will-change: transform; }
-.hp-in { width: 100%; height: 100%; overflow: hidden; border-radius: 2px; box-shadow: 0 30px 60px rgba(0,0,0,.6); }
+.hp-in { will-change: transform, opacity; width: 100%; height: 100%; overflow: hidden; border-radius: 2px; box-shadow: 0 30px 60px rgba(0,0,0,.6); }
 .hp img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.35) brightness(.7); }
 .hero-center { position: relative; z-index: 2; width: min(78vw, 1000px); text-align: center; }
 .hero-logo { margin: 0; }
@@ -207,8 +207,8 @@ body.past-hero .nav { opacity: 1; transform: none; pointer-events: auto; }
 /* ---------------- lightbox ---------------- */
 .lb { position: fixed; inset: 0; z-index: 80; }
 .lb[hidden] { display: none; }
-.lb-bg { position: absolute; inset: 0; background: rgba(6,6,6,.94); backdrop-filter: blur(8px); }
-.lb-img { position: fixed; object-fit: cover; will-change: transform; box-shadow: 0 40px 100px rgba(0,0,0,.7); }
+.lb-bg { position: absolute; inset: 0; background: rgba(6,6,6,.96); }
+.lb-img { position: fixed; object-fit: cover; will-change: transform, clip-path; transform-origin: 50% 50%; box-shadow: 0 40px 100px rgba(0,0,0,.7); }
 .lb-ui { position: absolute; inset: 0; pointer-events: none; font-size: .72rem; letter-spacing: .25em; text-transform: uppercase; }
 .lb-ui > * { pointer-events: auto; position: absolute; }
 .lb-cat { top: 28px; left: 46px; }
@@ -227,4 +227,19 @@ body.past-hero .nav { opacity: 1; transform: none; pointer-events: auto; }
 /* ---------------- reduced motion ---------------- */
 @media (prefers-reduced-motion: reduce) {
   body::after, .rec, .sh-drop, .sh-chev { animation: none; }
+}
+
+/* ---------------- phones & tablets: keep every frame on the GPU ---------------- */
+@media (hover: none), (max-width: 760px) {
+  /* the animated full-screen grain repaints the whole screen 6x a second */
+  body::after { display: none; }
+  /* blend modes over scrolling content force a re-composite of everything under them */
+  .nav, .hud { mix-blend-mode: normal; }
+  .nav { background: linear-gradient(to bottom, rgba(10, 10, 10, .75), transparent); }
+  .hud { color: rgba(255, 255, 255, .85); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+  .tile-in { background: #000; }
+  .tile:hover img { transform: none; }
+  /* a 60px shadow on ten scaling photos is costly; a short one reads the same at this size */
+  .hp-in { box-shadow: 0 12px 24px rgba(0, 0, 0, .55); }
+  .lb-img { box-shadow: none; }
 }

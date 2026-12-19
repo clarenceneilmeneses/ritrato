@@ -53,7 +53,7 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState<"login" | "reset">("login");
+  const [mode, setMode] = useState<"login" | "reset">("login"); // reset is unreachable from the UI for now
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -85,9 +85,6 @@ function Login() {
           </label>
         )}
         <button className="btn primary wide" disabled={busy}>{busy ? "…" : mode === "login" ? "Sign in" : "Email me a link"}</button>
-        <button type="button" className="link" onClick={() => setMode(mode === "login" ? "reset" : "login")}>
-          {mode === "login" ? "Forgot your password?" : "Back to sign in"}
-        </button>
       </form>
     </Centered>
   );

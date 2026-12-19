@@ -28,6 +28,11 @@ const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as any;
 const $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as any[];
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+/** Phones and tablets: same choreography, but no animated blur/filters or SVG masks,
+ *  which make iOS repaint the whole frame on every tick. Only transforms and opacity. */
+const lite = !finePointer || window.matchMedia("(max-width: 760px)").matches;
+// the iOS address bar showing/hiding must not re-measure every trigger mid-scroll
+ScrollTrigger.config({ ignoreMobileResize: true });
 const AP_ORIGIN = "1187.27 324.07"; // centre of the aperture in the logo's SVG space
 
 const esc = (s: unknown) =>
@@ -321,7 +326,8 @@ function intro() {
   const ap = $(".hero-logo .lg-ap");
   const photos = $$(".hp-in");
 
-  gsap.set(".hero-center", { filter: "blur(18px)" });
+  if (lite) gsap.set(".hero-center", { opacity: 0, scale: 1.12 });
+  else gsap.set(".hero-center", { filter: "blur(18px)" });
   gsap.set(letters, { y: 140, opacity: 0 });
   gsap.set(nimax, { opacity: 0, x: -20 });
   gsap.set(ap, { scale: 0, rotation: -240, svgOrigin: AP_ORIGIN });
@@ -335,10 +341,13 @@ function intro() {
     // the shutter fires
     .to(".flash", { opacity: .85, duration: .06, ease: "none" })
     .to(".flash", { opacity: 0, duration: .9, ease: "power2.out" })
-    .to(iris, { r: 85, a: 120, duration: 1.4, ease: "expo.inOut", onUpdate: drawIris }, "<-.05")
+    .add(lite
+      // a plain fade: the loader is a full-screen layer, so this costs the GPU nothing
+      ? gsap.to(".loader-mask", { opacity: 0, duration: 1, ease: "power2.inOut" })
+      : gsap.to(iris, { r: 85, a: 120, duration: 1.4, ease: "expo.inOut", onUpdate: drawIris }), "<-.05")
     .add(() => document.body.classList.remove("is-loading"), "<.3")
     // the lens racks into focus
-    .to(".hero-center", { filter: "blur(0px)", duration: 1.8, ease: "power3.out" }, "<.35")
+    .to(".hero-center", lite ? { opacity: 1, scale: 1, duration: 1.6, ease: "power3.out" } : { filter: "blur(0px)", duration: 1.8, ease: "power3.out" }, "<.35")
     .to(letters, { y: 0, opacity: 1, duration: 1.3, stagger: .07 }, "<")
     .to(ap, { scale: 1, rotation: 0, duration: 1.6, ease: "elastic.out(1, .55)" }, "<.35")
     .to(nimax, { opacity: 1, x: 0, duration: .8, stagger: .05 }, "<.3")
@@ -348,7 +357,7 @@ function intro() {
     .to(".scroll-hint", { opacity: 1, duration: 1 }, "<.3")
     .add(() => {
       $(".loader").remove();
-      gsap.set(".hero-center", { clearProps: "filter" });
+      gsap.set(".hero-center", { clearProps: "filter,opacity,scale" });
       if (lenis) lenis.start();
       initScroll();
     }, "-=.6");
@@ -398,8 +407,8 @@ function heroMouse() {
 
 /* scrolling the hero flies the camera through the photos */
 function heroTunnel() {
-  const tl = gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "+=110%", pin: true, scrub: 1 } });
-  tl.to(".hero-logo", { scale: .55, opacity: 0, filter: "blur(10px)", ease: "power2.in" }, 0)
+  const tl = gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "+=110%", pin: true, scrub: lite ? .5 : 1, anticipatePin: 1 } });
+  tl.to(".hero-logo", { scale: .55, opacity: 0, ...(lite ? {} : { filter: "blur(10px)" }), ease: "power2.in" }, 0)
     .to(".hero-logo .lg-ap", { rotation: 300, svgOrigin: AP_ORIGIN, ease: "none" }, 0)
     .to(".hero-sub", { letterSpacing: "1.2em", opacity: 0, ease: "power2.in" }, 0)
     .to(".scroll-hint", { opacity: 0, duration: .2 }, 0);
@@ -500,8 +509,8 @@ function chapterReveal(ch: Chapter) {
       y: 0, opacity: 1, rotation: 0, duration: 1, ease: "expo.out",
       scrollTrigger: { trigger: t, start: "top 94%" },
     });
-    gsap.fromTo($("img", t), { filter: "grayscale(1) brightness(.4)" }, {
-      filter: "grayscale(0) brightness(1)", duration: 1.4, ease: "power2.out",
+    gsap.fromTo($("img", t), lite ? { opacity: .25, scale: 1.08 } : { filter: "grayscale(1) brightness(.4)" }, {
+      ...(lite ? { opacity: 1, scale: 1 } : { filter: "grayscale(0) brightness(1)" }), duration: 1.4, ease: "power2.out",
       scrollTrigger: { trigger: t, start: "top 85%" },
     });
   });
@@ -570,6 +579,18 @@ function tileRect(ch: string, i: number) {
   const r = $(`.tile[data-ch="${ch}"][data-i="${i}"] .tile-in`).getBoundingClientRect();
   return { left: r.left, top: r.top, width: r.width, height: r.height };
 }
+/** Transform + clip that makes the full-size image look exactly like the tile. */
+function fromTile(ch: string, i: number) {
+  const it = chapterByKey(ch).items[i];
+  const F = fitRect(it.w, it.h), T = tileRect(ch, i);
+  const sc = Math.max(T.width / F.width, T.height / F.height);
+  const ix = Math.max(0, (F.width - T.width / sc) / 2), iy = Math.max(0, (F.height - T.height / sc) / 2);
+  return {
+    x: T.left + T.width / 2 - (F.left + F.width / 2), y: T.top + T.height / 2 - (F.top + F.height / 2),
+    scale: sc, clipPath: `inset(${iy}px ${ix}px ${iy}px ${ix}px)`,
+  };
+}
+const SHOWN = { x: 0, y: 0, scale: 1, clipPath: "inset(0px 0px 0px 0px)" };
 function lbLabel() {
   const { ch, i } = lbState!;
   const c = chapterByKey(ch);
@@ -577,18 +598,22 @@ function lbLabel() {
   $(".lb-count").textContent = `${String(i + 1).padStart(2, "0")} / ${String(c.items.length).padStart(2, "0")}`;
   lbImg.alt = c.items[i].alt;
 }
-function openLb(ch: string, i: number) {
+async function openLb(ch: string, i: number) {
+  if (lbState) return;
   const it = chapterByKey(ch).items[i];
   lbState = { ch, i, opener: document.activeElement };
   lbImg.src = it.url;
+  // decode before the first frame, or Safari decodes mid-animation and stutters
+  await lbImg.decode().catch(() => {});
   lbLabel();
   lb.hidden = false;
   lenis?.stop();
   document.body.style.overflow = "hidden";
-  gsap.set(lbImg, { ...tileRect(ch, i), x: 0, opacity: 1 });
+  gsap.set(lbImg, { ...fitRect(it.w, it.h), opacity: 1 });
   gsap.timeline()
     .fromTo(lbBg, { opacity: 0 }, { opacity: 1, duration: .5 })
-    .to(lbImg, { ...fitRect(it.w, it.h), duration: reduced ? 0 : .8, ease: "expo.inOut" }, 0)
+    // both ends given: the browser shortens a read-back inset() and the numbers would not line up
+    .fromTo(lbImg, fromTile(ch, i), { ...SHOWN, duration: reduced ? 0 : .8, ease: "expo.inOut" }, 0)
     .fromTo(lbUi, { opacity: 0 }, { opacity: 1, duration: .4 }, .4);
   $(".lb-close").focus({ preventScroll: true });
 }
@@ -604,7 +629,7 @@ function closeLb() {
     },
   })
     .to(lbUi, { opacity: 0, duration: .2 })
-    .to(lbImg, { ...tileRect(ch, i), x: 0, duration: reduced ? 0 : .7, ease: "expo.inOut" }, 0)
+    .fromTo(lbImg, { ...SHOWN, x: gsap.getProperty(lbImg, "x") }, { ...fromTile(ch, i), duration: reduced ? 0 : .7, ease: "expo.inOut" }, 0)
     .to(lbBg, { opacity: 0, duration: .5 }, .2);
 }
 function stepLb(dir: number) {
@@ -614,7 +639,7 @@ function stepLb(dir: number) {
   const it = c.items[lbState.i];
   gsap.timeline()
     .to(lbImg, { x: -60 * dir, opacity: 0, duration: .25, ease: "power2.in" })
-    .add(() => { lbImg.src = it.url; lbLabel(); gsap.set(lbImg, { ...fitRect(it.w, it.h), x: 60 * dir }); })
+    .add(() => { lbImg.src = it.url; lbLabel(); gsap.set(lbImg, { ...fitRect(it.w, it.h), ...SHOWN, x: 60 * dir }); })
     .to(lbImg, { x: 0, opacity: 1, duration: .5, ease: "expo.out" });
 }
 document.addEventListener("click", (e) => {
@@ -651,5 +676,5 @@ lb.addEventListener("touchend", (e: TouchEvent) => {
 window.addEventListener("resize", () => {
   if (!lbState) return;
   const it = chapterByKey(lbState.ch).items[lbState.i];
-  gsap.set(lbImg, fitRect(it.w, it.h));
+  gsap.set(lbImg, { ...fitRect(it.w, it.h), ...SHOWN });
 });
