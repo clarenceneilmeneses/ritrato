@@ -1,0 +1,387 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import * as api from "./api";
+import { Area, CollagePreview, DropZone, Field, IconBtn, ListEditor, SaveBar, Text, move, pickFile, toast } from "./ui";
+import { EFFECTS } from "../shared/types";
+import type {
+  AboutContent, Content, GalleryContent, MarqueeContent, Photo, Pic, Section, SiteContent,
+  TestimonialsContent, TextContent,
+} from "../shared/types";
+
+export interface EditorProps {
+  data: Content;
+  reload: () => Promise<void>;
+  setDirty: (d: boolean) => void;
+}
+
+/** Local copy of something saved, with dirty tracking and a save action. */
+function useDraft<T>(saved: T, setDirty: (d: boolean) => void, save: (v: T) => Promise<void>, reload: () => Promise<void>) {
+  const [draft, setDraft] = useState<T>(saved);
+  const [saving, setSaving] = useState(false);
+  const savedJson = JSON.stringify(saved);
+  useEffect(() => setDraft(JSON.parse(savedJson)), [savedJson]);
+  const dirty = JSON.stringify(draft) !== savedJson;
+  useEffect(() => { setDirty(dirty); return () => setDirty(false); }, [dirty, setDirty]);
+  const bar = (
+    <SaveBar
+      dirty={dirty}
+      saving={saving}
+      onReset={() => setDraft(JSON.parse(savedJson))}
+      onSave={async () => {
+        setSaving(true);
+        try { await save(draft); await reload(); toast.ok("Saved. It's live on the site."); }
+        catch (e) { toast.error(e); }
+        finally { setSaving(false); }
+      }}
+    />
+  );
+  return { draft, setDraft, bar };
+}
+
+function Panel({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="panel">
+      <h1 className="panel-title">{title}</h1>
+      {intro && <p className="panel-intro">{intro}</p>}
+      {children}
+    </div>
+  );
+}
+
+function Card({ title, children, aside }: { title?: string; children: ReactNode; aside?: ReactNode }) {
+  return (
+    <section className="card">
+      {(title || aside) && <div className="card-head">{title && <h2>{title}</h2>}{aside}</div>}
+      {children}
+    </section>
+  );
+}
+
+/* =================================================================== SITE == */
+function useSiteDraft(p: EditorProps) {
+  return useDraft<SiteContent>(p.data.site, p.setDirty, api.saveSite, p.reload);
+}
+
+export function HeroEditor(p: EditorProps) {
+  const { draft, setDraft, bar } = useSiteDraft(p);
+  const all = useMemo(() => {
+    const seen = new Set<string>();
+    return p.data.sections.filter((s) => s.type === "gallery").flatMap((s) =>
+      s.photos.filter((ph) => !seen.has(ph.url) && seen.add(ph.url)).map((ph) => ({ ph, from: (s.content as GalleryContent).title })));
+  }, [p.data.sections]);
+  const chosen = draft.hero.photos.map((x) => x.url);
+  const toggle = (ph: Pic) => {
+    const has = chosen.includes(ph.url);
+    if (!has && chosen.length >= 10) { toast.error("The hero has room for 10 photos. Remove one first."); return; }
+    const photos = has ? draft.hero.photos.filter((x) => x.url !== ph.url) : [...draft.hero.photos, { url: ph.url, width: ph.width, height: ph.height }];
+    setDraft({ ...draft, hero: { ...draft.hero, photos } });
+  };
+  return (
+    <Panel title="Hero" intro="The first screen: the logo, the line under it, and the photos floating around it.">
+      <Card title="Line under the logo">
+        <Field label="Text" hint="Shown in big condensed letters under “Ritrato ni Max”.">
+          <Text value={draft.hero.subtitle} onChange={(v) => setDraft({ ...draft, hero: { ...draft.hero, subtitle: v } })} />
+        </Field>
+      </Card>
+      <Card title={`Floating photos · ${chosen.length} of 10`} aside={<span className="muted">Click to add or remove. The order you pick is the order they fill the screen.</span>}>
+        <div className="pick-grid">
+          {all.map(({ ph, from }) => {
+            const n = chosen.indexOf(ph.url);
+            return (
+              <button type="button" key={ph.id} className={`pick ${n >= 0 ? "on" : ""}`} onClick={() => toggle(ph)} title={from}>
+                <img src={ph.url} alt="" loading="lazy" />
+                {n >= 0 && <span className="pick-n">{n + 1}</span>}
+              </button>
+            );
+          })}
+        </div>
+        {!all.length && <p className="muted">Add photos to a gallery first. The hero picks from them.</p>}
+      </Card>
+      {bar}
+    </Panel>
+  );
+}
+
+export function BookingEditor(p: EditorProps) {
+  const { draft, setDraft, bar } = useSiteDraft(p);
+  const set = <K extends keyof SiteContent>(k: K, v: Partial<SiteContent[K]>) => setDraft({ ...draft, [k]: { ...draft[k], ...v } });
+  return (
+    <Panel title="Booking & contact" intro="The big closing line, the round button, and how people reach Max.">
+      <Card title="Closing line">
+        <div className="grid2">
+          <Field label="First line"><Text value={draft.cta.line1} onChange={(v) => set("cta", { line1: v })} /></Field>
+          <Field label="Second line"><Text value={draft.cta.line2} onChange={(v) => set("cta", { line2: v })} /></Field>
+        </div>
+        <Field label="Button text" hint="Also used for the button in the top bar."><Text value={draft.cta.button} onChange={(v) => set("cta", { button: v })} maxLength={22} /></Field>
+      </Card>
+      <Card title="Contact" aside={<span className="muted">Empty ones are hidden. The round button opens the first one that's filled in.</span>}>
+        <div className="grid2">
+          <Field label="Email"><Text value={draft.contact.email} placeholder="hello@ritratonimax.com" onChange={(v) => set("contact", { email: v.trim() })} /></Field>
+          <Field label="Phone"><Text value={draft.contact.phone} placeholder="+63 917 000 0000" onChange={(v) => set("contact", { phone: v })} /></Field>
+          <Field label="Instagram" hint="A link or just the @handle."><Text value={draft.contact.instagram} placeholder="@ritratonimax" onChange={(v) => set("contact", { instagram: v.trim() })} /></Field>
+          <Field label="Facebook" hint="A link or the page name."><Text value={draft.contact.facebook} placeholder="facebook.com/ritratonimax" onChange={(v) => set("contact", { facebook: v.trim() })} /></Field>
+        </div>
+      </Card>
+      <Card title="Footer">
+        <Field label="Tagline"><Text value={draft.footer.tagline} onChange={(v) => set("footer", { tagline: v })} /></Field>
+      </Card>
+      {bar}
+    </Panel>
+  );
+}
+
+export function SeoEditor(p: EditorProps) {
+  const { draft, setDraft, bar } = useSiteDraft(p);
+  return (
+    <Panel title="Search & sharing" intro="What Google and link previews show.">
+      <Card>
+        <Field label="Page title" hint={`${draft.seo.title.length} characters. Around 60 or fewer reads best in Google.`}>
+          <Text value={draft.seo.title} onChange={(v) => setDraft({ ...draft, seo: { ...draft.seo, title: v } })} />
+        </Field>
+        <Field label="Description" hint={`${draft.seo.description.length} characters. Around 155 or fewer.`}>
+          <Area rows={3} value={draft.seo.description} onChange={(v) => setDraft({ ...draft, seo: { ...draft.seo, description: v } })} />
+        </Field>
+      </Card>
+      <div className="serp">
+        <span className="serp-url">ritratonimax.com</span>
+        <span className="serp-title">{draft.seo.title || "Page title"}</span>
+        <span className="serp-desc">{draft.seo.description}</span>
+      </div>
+      {bar}
+    </Panel>
+  );
+}
+
+/* ============================================================== SECTIONS == */
+export interface SectionEditorProps extends EditorProps { section: Section }
+
+function useSectionDraft<C>(p: SectionEditorProps) {
+  return useDraft<C>(p.section.content as C, p.setDirty, (c) => api.updateSection(p.section.id, { content: c as never }), p.reload);
+}
+
+export function AboutEditor(p: SectionEditorProps) {
+  const { draft, setDraft, bar } = useSectionDraft<AboutContent>(p);
+  const [busy, setBusy] = useState<string | null>(null);
+  const uploadPhoto = async (file: File) => {
+    setBusy("Uploading…");
+    try {
+      const up = await api.uploadImage(file, p.section.id);
+      const old = draft.photo?.storage_path;
+      const content = { ...(p.section.content as AboutContent), photo: up };
+      await api.updateSection(p.section.id, { content });
+      if (old) await api.removeFiles([old]);
+      await p.reload();
+      setDraft({ ...draft, photo: up });
+      toast.ok("Photo changed.");
+    } catch (e) { toast.error(e); } finally { setBusy(null); }
+  };
+  return (
+    <Panel title="About" intro="The “Who am I?” section.">
+      <Card title="Photo" aside={<span className="muted">A cut-out on black looks best, like the original.</span>}>
+        <div className="about-photo-edit">
+          {draft.photo ? <img src={draft.photo.url} alt="" /> : <div className="preview-empty">No photo: the text spans the full width.</div>}
+          <div className="stack">
+            <DropZone multiple={false} busy={busy} onFiles={(f) => uploadPhoto(f[0])}>{draft.photo ? "Drop a new photo to replace it" : undefined}</DropZone>
+            {draft.photo && <button type="button" className="btn ghost danger" onClick={() => setDraft({ ...draft, photo: null })}>Remove photo</button>}
+          </div>
+        </div>
+        <Field label="Label on the photo" hint="The small cream tag. Leave empty to hide it."><Text value={draft.tag} onChange={(v) => setDraft({ ...draft, tag: v })} /></Field>
+      </Card>
+      <Card title="Text">
+        <Field label="Heading"><Text value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} /></Field>
+        <Field label="Intro" hint={<>Put <b>**double asterisks**</b> around words to make them bold.</>}>
+          <Area rows={2} value={draft.intro} onChange={(v) => setDraft({ ...draft, intro: v })} />
+        </Field>
+        <span className="field-label">Bullet points</span>
+        <ListEditor multiline items={draft.bullets} onChange={(v) => setDraft({ ...draft, bullets: v })} addLabel="Add a bullet point" />
+      </Card>
+      {bar}
+    </Panel>
+  );
+}
+
+export function MarqueeEditor(p: SectionEditorProps) {
+  const { draft, setDraft, bar } = useSectionDraft<MarqueeContent>(p);
+  return (
+    <Panel title="Scrolling words" intro="The big words that slide sideways across the page.">
+      <Card>
+        <p className="muted">Leave the list empty to use the gallery titles automatically.</p>
+        <ListEditor items={draft.words} onChange={(v) => setDraft({ ...draft, words: v })} addLabel="Add a word" placeholder="e.g. Portraits" />
+      </Card>
+      {bar}
+    </Panel>
+  );
+}
+
+export function TextEditor(p: SectionEditorProps) {
+  const { draft, setDraft, bar } = useSectionDraft<TextContent>(p);
+  return (
+    <Panel title="Text section" intro="A heading and a few paragraphs: rates, services, an announcement, anything.">
+      <Card>
+        <Field label="Heading"><Text value={draft.heading} onChange={(v) => setDraft({ ...draft, heading: v })} /></Field>
+        <Field label="Text" hint={<>Leave an empty line between paragraphs. <b>**double asterisks**</b> make words bold.</>}>
+          <Area rows={10} value={draft.body} onChange={(v) => setDraft({ ...draft, body: v })} />
+        </Field>
+      </Card>
+      {bar}
+    </Panel>
+  );
+}
+
+export function TestimonialsEditor(p: SectionEditorProps) {
+  const { draft, setDraft, bar } = useSectionDraft<TestimonialsContent>(p);
+  const items = draft.items || [];
+  const setItems = (v: TestimonialsContent["items"]) => setDraft({ ...draft, items: v });
+  return (
+    <Panel title="Testimonials" intro="Kind words from clients, shown as cards people can drag around.">
+      <Card>
+        <div className="grid2">
+          <Field label="Heading"><Text value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} /></Field>
+          <Field label="Small hint" hint="Shown on computers only."><Text value={draft.hint} onChange={(v) => setDraft({ ...draft, hint: v })} /></Field>
+        </div>
+      </Card>
+      {items.map((t, i) => (
+        <Card key={i} title={t.name || `Testimonial ${i + 1}`} aside={
+          <div className="row-tools">
+            <IconBtn label="Move up" disabled={i === 0} onClick={() => setItems(move(items, i, -1))}>↑</IconBtn>
+            <IconBtn label="Move down" disabled={i === items.length - 1} onClick={() => setItems(move(items, i, 1))}>↓</IconBtn>
+            <IconBtn label="Remove" tone="danger" onClick={() => setItems(items.filter((_, k) => k !== i))}>✕</IconBtn>
+          </div>
+        }>
+          <div className="grid2">
+            <Field label="Name"><Text value={t.name} onChange={(v) => setItems(items.map((x, k) => (k === i ? { ...x, name: v } : x)))} /></Field>
+            <Field label="Stars">
+              <div className="stars-pick">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button type="button" key={n} className={n <= t.stars ? "on" : ""} aria-label={`${n} stars`}
+                    onClick={() => setItems(items.map((x, k) => (k === i ? { ...x, stars: n } : x)))}>★</button>
+                ))}
+              </div>
+            </Field>
+          </div>
+          <Field label="What they said"><Area rows={3} value={t.quote} onChange={(v) => setItems(items.map((x, k) => (k === i ? { ...x, quote: v } : x)))} /></Field>
+        </Card>
+      ))}
+      <button type="button" className="btn ghost wide" onClick={() => setItems([...items, { name: "", quote: "", stars: 5 }])}>+ Add a testimonial</button>
+      {bar}
+    </Panel>
+  );
+}
+
+/* ================================================================ GALLERY == */
+export function GalleryEditor(p: SectionEditorProps) {
+  const { draft, setDraft, bar } = useSectionDraft<GalleryContent>(p);
+  const photos = p.section.photos;
+  const [order, setOrder] = useState<Photo[]>(photos);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [drag, setDrag] = useState<number | null>(null);
+  useEffect(() => setOrder(photos), [photos]);
+  const saved = p.section.content as GalleryContent;
+  const isOriginal = saved.layout === "original";
+
+  /** Any change to the photos ends the PDF layout: the gallery lays itself out from then on. */
+  const leaveOriginal = async () => {
+    if (!isOriginal) return;
+    await api.updateSection(p.section.id, { content: { ...saved, layout: "auto" } });
+    setDraft({ ...draft, layout: "auto" });
+  };
+
+  const run = async (label: string, fn: () => Promise<void>, done?: string) => {
+    setBusy(label);
+    try { await fn(); await p.reload(); if (done) toast.ok(done); }
+    catch (e) { toast.error(e); await p.reload(); }
+    finally { setBusy(null); }
+  };
+
+  const upload = (files: File[]) => run(`Uploading 0 of ${files.length}…`, async () => {
+    await api.addPhotos(p.section.id, files, order.length, (n) => setBusy(`Uploading ${n} of ${files.length}…`));
+    await leaveOriginal();
+  }, files.length === 1 ? "Photo added." : `${files.length} photos added.`);
+
+  const reorder = (next: Photo[]) => {
+    setOrder(next);
+    run("Saving order…", async () => {
+      await api.savePositions("photos", next.map((x) => x.id));
+      await leaveOriginal();
+    });
+  };
+
+  const remove = (ph: Photo) => {
+    if (!confirm("Delete this photo from the gallery? This can't be undone.")) return;
+    run("Deleting…", async () => {
+      await api.deletePhoto(ph);
+      await api.savePositions("photos", order.filter((x) => x.id !== ph.id).map((x) => x.id));
+      await leaveOriginal();
+    }, "Photo deleted.");
+  };
+
+  const replace = async (ph: Photo) => {
+    const f = await pickFile();
+    if (f) run("Uploading…", async () => { await api.replacePhoto(ph, f); }, "Photo replaced.");
+  };
+
+  const saveAlt = (ph: Photo, alt: string) => {
+    if (alt === ph.alt) return;
+    api.updatePhoto(ph.id, { alt }).then(p.reload).catch(toast.error);
+  };
+
+  const effect = EFFECTS.find((e) => e.value === draft.effect);
+  return (
+    <Panel title={saved.title || "Gallery"} intro="A collage of photos with its own scroll animation.">
+      <Card title="Details">
+        <div className="grid2">
+          <Field label="Title"><Text value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} /></Field>
+          <Field label="Short line" hint="Under the frame count, top right."><Text value={draft.note} onChange={(v) => setDraft({ ...draft, note: v })} /></Field>
+          <Field label="How the photos come in" hint={effect?.hint}>
+            <select className="input" value={draft.effect} onChange={(e) => setDraft({ ...draft, effect: e.target.value as GalleryContent["effect"] })}>
+              {EFFECTS.map((e) => <option key={e.value} value={e.value}>{e.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Camera settings in the corner" hint="Just for show, e.g. f/1.8  1/200  ISO 100."><Text value={draft.exposure} onChange={(v) => setDraft({ ...draft, exposure: v })} /></Field>
+        </div>
+      </Card>
+
+      <Card title={`Photos · ${order.length}`} aside={<span className="muted">Drag to reorder. On a computer, the first and last photos become the tall side photos when both are portrait.</span>}>
+        {isOriginal && (
+          <p className="notice">This gallery uses the exact layout from the PDF. Adding, removing or reordering photos switches it to the automatic layout.</p>
+        )}
+        <div className="photo-grid">
+          {order.map((ph, i) => (
+            <figure
+              key={ph.id}
+              className={`photo ${drag === i ? "dragging" : ""}`}
+              draggable={!busy}
+              onDragStart={() => setDrag(i)}
+              onDragEnd={() => setDrag(null)}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (drag === null || drag === i) return;
+                const next = [...order];
+                const [m] = next.splice(drag, 1);
+                next.splice(i, 0, m);
+                setDrag(null);
+                reorder(next);
+              }}
+            >
+              <div className="photo-img"><img src={ph.url} alt={ph.alt} loading="lazy" /><span className="photo-n">{i + 1}</span></div>
+              <div className="photo-tools">
+                <IconBtn label="Move left" disabled={i === 0 || !!busy} onClick={() => reorder(move(order, i, -1))}>←</IconBtn>
+                <IconBtn label="Move right" disabled={i === order.length - 1 || !!busy} onClick={() => reorder(move(order, i, 1))}>→</IconBtn>
+                <IconBtn label="Replace photo" disabled={!!busy} onClick={() => replace(ph)}>⟳</IconBtn>
+                <IconBtn label="Delete photo" tone="danger" disabled={!!busy} onClick={() => remove(ph)}>✕</IconBtn>
+              </div>
+              <input className="input alt" defaultValue={ph.alt} placeholder="Describe the photo (for Google & screen readers)"
+                onBlur={(e) => saveAlt(ph, e.target.value)} />
+            </figure>
+          ))}
+        </div>
+        <DropZone busy={busy} onFiles={upload} />
+      </Card>
+
+      <Card title="Preview on a computer">
+        <CollagePreview content={{ ...draft, layout: saved.layout }} photos={order} />
+      </Card>
+      {bar}
+    </Panel>
+  );
+}

@@ -1,0 +1,802 @@
+{
+ "site": {
+  "hero": {
+   "subtitle": "Creative Portfolio",
+   "photos": [
+    {
+     "url": "/img/portraits/09.jpg",
+     "width": 648,
+     "height": 972
+    },
+    {
+     "url": "/img/weddings/07.jpg",
+     "width": 629,
+     "height": 943
+    },
+    {
+     "url": "/img/food/04.jpg",
+     "width": 1600,
+     "height": 1067
+    },
+    {
+     "url": "/img/graduations/09.jpg",
+     "width": 1067,
+     "height": 1600
+    },
+    {
+     "url": "/img/events/06.jpg",
+     "width": 819,
+     "height": 1229
+    },
+    {
+     "url": "/img/portraits/07.jpg",
+     "width": 1248,
+     "height": 832
+    },
+    {
+     "url": "/img/weddings/05.jpg",
+     "width": 1066,
+     "height": 711
+    },
+    {
+     "url": "/img/graduations/06.jpg",
+     "width": 1248,
+     "height": 832
+    },
+    {
+     "url": "/img/portraits/01.jpg",
+     "width": 592,
+     "height": 888
+    },
+    {
+     "url": "/img/food/05.jpg",
+     "width": 648,
+     "height": 810
+    }
+   ]
+  },
+  "cta": {
+   "line1": "Ano, tara",
+   "line2": "shoot tayo?",
+   "button": "Book a shoot"
+  },
+  "contact": {
+   "email": "",
+   "instagram": "",
+   "facebook": "",
+   "phone": ""
+  },
+  "footer": {
+   "tagline": "Commercial photography · Philippines"
+  },
+  "seo": {
+   "title": "Ritrato ni Max — Commercial Photographer, Philippines",
+   "description": "Ritrato ni Max: portraits, graduations, weddings, events and food photography by Maximilian Hans Briones, a commercial photographer based in the Philippines."
+  }
+ },
+ "sections": [
+  {
+   "id": "78e1e75e-c45c-4eb4-96fc-e5759771af5e",
+   "type": "about",
+   "position": 0,
+   "visible": true,
+   "content": {
+    "title": "Who am I?",
+    "intro": "Hi! I'm **Maximilian Hans Briones**—the creative behind Ritrato ni Max.",
+    "bullets": [
+     "Commercial photographer based in the Philippines with a background in editorial and fast-paced visual storytelling (including work with The Varsitarian)",
+     "Partners with brands, businesses, and creatives to produce clean, high-impact imagery that resonates with audiences",
+     "Blends strategy with authenticity, balancing technical precision and natural emotion",
+     "Passionate about collaboration and bringing brand visions to life",
+     "Approaches every shoot as an opportunity to translate a client's message into compelling visuals while fostering a relaxed set environment where talent feels confident and aligned"
+    ],
+    "tag": "The guy behind the lens",
+    "photo": {
+     "url": "/img/max.jpg",
+     "width": 1400,
+     "height": 1400
+    }
+   },
+   "photos": []
+  },
+  {
+   "id": "6a94f0d5-5fed-450a-8f20-fa2e210679a9",
+   "type": "marquee",
+   "position": 1,
+   "visible": true,
+   "content": {
+    "words": []
+   },
+   "photos": []
+  },
+  {
+   "id": "59850a01-50da-4d78-8533-005f25e12aa8",
+   "type": "gallery",
+   "position": 2,
+   "visible": true,
+   "content": {
+    "title": "Portraits",
+    "note": "Styled & unscripted",
+    "effect": "pile",
+    "exposure": "f/1.8  1/200  ISO 100",
+    "layout": "original",
+    "ratio": 0.3667
+   },
+   "photos": [
+    {
+     "id": "2acb9c9d-ce67-404a-968e-1b5771627b4c",
+     "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
+     "url": "/img/portraits/01.jpg",
+     "storage_path": null,
+     "width": 592,
+     "height": 888,
+     "alt": "Portraits photo 1",
+     "position": 0,
+     "box": [
+      0,
+      0,
+      24.38,
+      98.11
+     ]
+    },
+    {
+     "id": "1ccaca91-c042-4b0d-a927-a420e85c5c26",
+     "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
+     "url": "/img/portraits/02.jpg",
+     "storage_path": null,
+     "width": 1067,
+     "height": 1600,
+     "alt": "Portraits photo 2",
+     "position": 1,
+     "box": [
+      22.36,
+      51.33,
+      14.51,
+      48.67
+     ]
+    },
+    {
+     "id": "744a9ef1-5b4f-4894-8dc4-ba3a6aa59f87",
+     "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
+     "url": "/img/portraits/03.jpg",
+     "storage_path": null,
+     "width": 410,
+     "height": 615,
+     "alt": "Portraits photo 3",
+     "position": 2,
+     "box": [
+      24.38,
+      0,
+      12.78,
+      50.95
+     ]
+    },
+    {
+     "id": "bfcdc3fc-c65d-4558-9c97-c2a53bd25d57",
+     "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
+     "url": "/img/portraits/04.jpg",
+     "storage_path": null,
+     "width": 474,
+     "height": 632,
+     "alt": "Portraits photo 4",
+     "position": 3,
+     "box": [
+      36.88,
+      0,
+      14.03,
+      51.14
+     ]
+    },
+    {
+     "id": "e65c10b9-4a3c-4df5-bc86-4dc512fb1782",
+     "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
+     "url": "/img/portraits/05.jpg",
+     "storage_path": null,
+     "width": 832,
+     "height": 1248,
+     "alt": "Portraits photo 5",
+     "position": 4,
+     "box": [
+      36.88,
+      51.14,
+      12.71,
+      47.92
+     ]
+    },
+    {
+     "id": "9aa7ee71-9a7f-4839-9953-59c56747f493",
+     "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
+     "url": "/img/portraits/06.jpg",
+     "storage_path": null,
+     "width": 410,
+     "height": 615,
+     "alt": "Portraits photo 6",
+     "position": 5,
+     "box": [
+      49.38,
+      51.33,
+      11.67,
+      47.73
+     ]
+    },
+    {
+     "id": "859d9fc1-db71-4a20-8c81-e7f275e0f6c8",
+     "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
+     "url": "/img/portraits/07.jpg",
+     "storage_path": null,
+     "width": 1248,
+     "height": 832,
+     "alt": "Portraits photo 7",
+     "position": 6,
+     "box": [
+      50.97,
+      0.38,
+      25.07,
+      50.95
+     ]
+    },
+    {
+     "id": "48715b46-bfaf-4dad-aba3-d15e93a14648",
+     "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
+     "url": "/img/portraits/08.jpg",
+     "storage_path": null,
+     "width": 546,
+     "height": 820,
+     "alt": "Portraits photo 8",
+     "position": 7,
+     "box": [
+      61.32,
+      51.33,
+      14.72,
+      48.48
+     ]
+    },
+    {
+     "id": "e589e488-5085-4f8f-bf77-6c1aeb6ac763",
+     "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
+     "url": "/img/portraits/09.jpg",
+     "storage_path": null,
+     "width": 648,
+     "height": 972,
+     "alt": "Portraits photo 9",
+     "position": 8,
+     "box": [
+      75.56,
+      0,
+      24.44,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+   "type": "gallery",
+   "position": 3,
+   "visible": true,
+   "content": {
+    "title": "Graduations",
+    "note": "Caps up, class of forever",
+    "effect": "toss",
+    "exposure": "f/2.8  1/500  ISO 200",
+    "layout": "original",
+    "ratio": 0.3743
+   },
+   "photos": [
+    {
+     "id": "2f675ac8-e28a-448c-b99f-3b4862c8f1ac",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/graduations/01.jpg",
+     "storage_path": null,
+     "width": 683,
+     "height": 1025,
+     "alt": "Graduations photo 1",
+     "position": 0,
+     "box": [
+      0,
+      0.19,
+      24.24,
+      99.81
+     ]
+    },
+    {
+     "id": "0159d30c-fa66-44af-bcfa-4accf2d59704",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/graduations/02.jpg",
+     "storage_path": null,
+     "width": 832,
+     "height": 1248,
+     "alt": "Graduations photo 2",
+     "position": 1,
+     "box": [
+      23.96,
+      0,
+      12.64,
+      49.54
+     ]
+    },
+    {
+     "id": "c74aaeff-13cd-4741-a6c4-bc9337f24c15",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/graduations/03.jpg",
+     "storage_path": null,
+     "width": 832,
+     "height": 1248,
+     "alt": "Graduations photo 3",
+     "position": 2,
+     "box": [
+      23.96,
+      49.54,
+      12.64,
+      50.46
+     ]
+    },
+    {
+     "id": "76a12137-eb65-4c82-864f-7b282dc09543",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/graduations/04.jpg",
+     "storage_path": null,
+     "width": 832,
+     "height": 1248,
+     "alt": "Graduations photo 4",
+     "position": 3,
+     "box": [
+      36.6,
+      0,
+      13.96,
+      49.54
+     ]
+    },
+    {
+     "id": "9d9c5d77-4bfd-429b-af5f-35f5aa9613ec",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/graduations/05.jpg",
+     "storage_path": null,
+     "width": 832,
+     "height": 1248,
+     "alt": "Graduations photo 5",
+     "position": 4,
+     "box": [
+      36.6,
+      49.54,
+      13.96,
+      50.46
+     ]
+    },
+    {
+     "id": "4694a268-b000-49eb-8598-5daf8d164372",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/graduations/06.jpg",
+     "storage_path": null,
+     "width": 1248,
+     "height": 832,
+     "alt": "Graduations photo 6",
+     "position": 5,
+     "box": [
+      50.56,
+      0.19,
+      24.93,
+      49.54
+     ]
+    },
+    {
+     "id": "a3cee895-c365-4afc-868e-972a20e19c50",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/graduations/07.jpg",
+     "storage_path": null,
+     "width": 832,
+     "height": 1248,
+     "alt": "Graduations photo 7",
+     "position": 6,
+     "box": [
+      50.56,
+      49.54,
+      12.43,
+      50.46
+     ]
+    },
+    {
+     "id": "6f056f8b-b476-4fc1-b250-822b88ae406d",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/graduations/08.jpg",
+     "storage_path": null,
+     "width": 832,
+     "height": 1248,
+     "alt": "Graduations photo 8",
+     "position": 7,
+     "box": [
+      62.36,
+      49.54,
+      12.64,
+      50.46
+     ]
+    },
+    {
+     "id": "64ee00f7-216e-4571-89ce-63d5636efc53",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/graduations/09.jpg",
+     "storage_path": null,
+     "width": 1067,
+     "height": 1600,
+     "alt": "Graduations photo 9",
+     "position": 8,
+     "box": [
+      75,
+      0.19,
+      25,
+      99.81
+     ]
+    }
+   ]
+  },
+  {
+   "id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+   "type": "gallery",
+   "position": 4,
+   "visible": true,
+   "content": {
+    "title": "Weddings",
+    "note": "Vows, rings & quiet moments",
+    "effect": "iris",
+    "exposure": "f/1.4  1/160  ISO 400",
+    "layout": "original",
+    "ratio": 0.375
+   },
+   "photos": [
+    {
+     "id": "5f1aa616-89c2-4e03-b34d-ff1de0d1de8d",
+     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+     "url": "/img/weddings/01.jpg",
+     "storage_path": null,
+     "width": 711,
+     "height": 1066,
+     "alt": "Weddings photo 1",
+     "position": 0,
+     "box": [
+      0,
+      0.37,
+      24.24,
+      99.63
+     ]
+    },
+    {
+     "id": "0b986ca0-c4c5-406b-a7d6-96a1978c721b",
+     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+     "url": "/img/weddings/02.jpg",
+     "storage_path": null,
+     "width": 474,
+     "height": 711,
+     "alt": "Weddings photo 2",
+     "position": 1,
+     "box": [
+      23.96,
+      0.37,
+      12.92,
+      49.26
+     ]
+    },
+    {
+     "id": "ff634892-f804-4d42-b651-e235fb9ed86c",
+     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+     "url": "/img/weddings/03.jpg",
+     "storage_path": null,
+     "width": 437,
+     "height": 655,
+     "alt": "Weddings photo 3",
+     "position": 2,
+     "box": [
+      24.24,
+      49.63,
+      12.64,
+      50.37
+     ]
+    },
+    {
+     "id": "4955a250-a82a-4dc6-99c1-016ccd58abd5",
+     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+     "url": "/img/weddings/04.jpg",
+     "storage_path": null,
+     "width": 474,
+     "height": 711,
+     "alt": "Weddings photo 4",
+     "position": 3,
+     "box": [
+      36.88,
+      0,
+      13.68,
+      49.63
+     ]
+    },
+    {
+     "id": "950b908d-8364-474c-b920-ebbd93a7e393",
+     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+     "url": "/img/weddings/05.jpg",
+     "storage_path": null,
+     "width": 1066,
+     "height": 711,
+     "alt": "Weddings photo 5",
+     "position": 4,
+     "box": [
+      36.88,
+      49.63,
+      37.36,
+      50.37
+     ]
+    },
+    {
+     "id": "fbbf682f-c96e-452f-84e6-e72e10573e29",
+     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+     "url": "/img/weddings/06.jpg",
+     "storage_path": null,
+     "width": 820,
+     "height": 546,
+     "alt": "Weddings photo 6",
+     "position": 5,
+     "box": [
+      50.56,
+      0.37,
+      24.93,
+      49.44
+     ]
+    },
+    {
+     "id": "fe5069b4-c992-48c5-9f9e-bbc61549d34d",
+     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+     "url": "/img/weddings/07.jpg",
+     "storage_path": null,
+     "width": 629,
+     "height": 943,
+     "alt": "Weddings photo 7",
+     "position": 6,
+     "box": [
+      75,
+      0,
+      25,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "b6864db8-3684-4ddd-b974-087af84b08c6",
+   "type": "gallery",
+   "position": 5,
+   "visible": true,
+   "content": {
+    "title": "Events",
+    "note": "Stages, parties & celebrations",
+    "effect": "flash",
+    "exposure": "f/2.0  1/125  ISO 1600",
+    "layout": "original",
+    "ratio": 0.4125
+   },
+   "photos": [
+    {
+     "id": "cab3877d-a5cf-4aec-b71e-a55262034aa3",
+     "section_id": "b6864db8-3684-4ddd-b974-087af84b08c6",
+     "url": "/img/events/01.jpg",
+     "storage_path": null,
+     "width": 888,
+     "height": 592,
+     "alt": "Events photo 1",
+     "position": 0,
+     "box": [
+      0,
+      0,
+      30.56,
+      49.33
+     ]
+    },
+    {
+     "id": "7c8f9ad9-e752-4a47-8803-fa1ee4cd0a3e",
+     "section_id": "b6864db8-3684-4ddd-b974-087af84b08c6",
+     "url": "/img/events/02.jpg",
+     "storage_path": null,
+     "width": 1066,
+     "height": 711,
+     "alt": "Events photo 2",
+     "position": 1,
+     "box": [
+      0,
+      49.33,
+      30.56,
+      50.51
+     ]
+    },
+    {
+     "id": "41f3d9e7-6fa8-4f7a-800e-685b71dc12a6",
+     "section_id": "b6864db8-3684-4ddd-b974-087af84b08c6",
+     "url": "/img/events/03.jpg",
+     "storage_path": null,
+     "width": 546,
+     "height": 820,
+     "alt": "Events photo 3",
+     "position": 2,
+     "box": [
+      30.56,
+      0,
+      15.14,
+      50
+     ]
+    },
+    {
+     "id": "f0a73653-2fcb-4fbc-8277-d1807e018958",
+     "section_id": "b6864db8-3684-4ddd-b974-087af84b08c6",
+     "url": "/img/events/04.jpg",
+     "storage_path": null,
+     "width": 1600,
+     "height": 1067,
+     "alt": "Events photo 4",
+     "position": 3,
+     "box": [
+      30.56,
+      49.83,
+      41.94,
+      50
+     ]
+    },
+    {
+     "id": "f2d2a58c-3abc-4a25-b078-bad9925407f4",
+     "section_id": "b6864db8-3684-4ddd-b974-087af84b08c6",
+     "url": "/img/events/05.jpg",
+     "storage_path": null,
+     "width": 820,
+     "height": 546,
+     "alt": "Events photo 5",
+     "position": 4,
+     "box": [
+      45.69,
+      0,
+      27.36,
+      49.83
+     ]
+    },
+    {
+     "id": "c0b7568f-5f7e-43e1-843a-671fd9179de5",
+     "section_id": "b6864db8-3684-4ddd-b974-087af84b08c6",
+     "url": "/img/events/06.jpg",
+     "storage_path": null,
+     "width": 819,
+     "height": 1229,
+     "alt": "Events photo 6",
+     "position": 5,
+     "box": [
+      72.5,
+      0,
+      27.5,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
+   "type": "gallery",
+   "position": 6,
+   "visible": true,
+   "content": {
+    "title": "Food Photography",
+    "note": "Plates that sell themselves",
+    "effect": "serve",
+    "exposure": "f/4.0  1/60  ISO 200",
+    "layout": "original",
+    "ratio": 0.4389
+   },
+   "photos": [
+    {
+     "id": "caab70a6-800f-4292-8a71-907807a2d737",
+     "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
+     "url": "/img/food/01.jpg",
+     "storage_path": null,
+     "width": 820,
+     "height": 820,
+     "alt": "Food Photography photo 1",
+     "position": 0,
+     "box": [
+      0,
+      0.79,
+      29.38,
+      66.93
+     ]
+    },
+    {
+     "id": "f14d4d91-2504-4326-85c2-00b928edd0ef",
+     "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
+     "url": "/img/food/02.jpg",
+     "storage_path": null,
+     "width": 832,
+     "height": 1248,
+     "alt": "Food Photography photo 2",
+     "position": 1,
+     "box": [
+      29.31,
+      0,
+      15.97,
+      50.32
+     ]
+    },
+    {
+     "id": "b8725e82-6c06-4753-a197-fa74770cf0c7",
+     "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
+     "url": "/img/food/03.jpg",
+     "storage_path": null,
+     "width": 1600,
+     "height": 1067,
+     "alt": "Food Photography photo 3",
+     "position": 2,
+     "box": [
+      29.31,
+      50.32,
+      45.07,
+      49.68
+     ]
+    },
+    {
+     "id": "65384be8-2805-4603-8c07-ef86da5d1903",
+     "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
+     "url": "/img/food/04.jpg",
+     "storage_path": null,
+     "width": 1600,
+     "height": 1067,
+     "alt": "Food Photography photo 4",
+     "position": 3,
+     "box": [
+      45.28,
+      0.79,
+      29.03,
+      49.84
+     ]
+    },
+    {
+     "id": "143d2c0e-7be6-4f78-af62-1890c232fe29",
+     "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
+     "url": "/img/food/05.jpg",
+     "storage_path": null,
+     "width": 648,
+     "height": 810,
+     "alt": "Food Photography photo 5",
+     "position": 4,
+     "box": [
+      74.38,
+      0.79,
+      25.62,
+      72.15
+     ]
+    }
+   ]
+  },
+  {
+   "id": "634f4de5-11ad-4da4-b794-81494511450f",
+   "type": "testimonials",
+   "position": 7,
+   "visible": true,
+   "content": {
+    "title": "Client Testimonials",
+    "hint": "Go on, drag them around ↻",
+    "items": [
+     {
+      "name": "Monica Gallardo",
+      "stars": 5,
+      "quote": "Sobrang galing!! I'm so glad I decided to get you as my photographer! you're so talented and professional!! ILL RECO U TO MY FRIENDS!"
+     },
+     {
+      "name": "Jan Zadie",
+      "stars": 5,
+      "quote": "Max really was amazing! He was very accommodating from the start til the photoshoot date. The theme our EBs chose wasn't something usual but he accommodated us like a professional. Talagang you get your money's worth! Highly recommend his service!"
+     },
+     {
+      "name": "Christia Felice Espiritu",
+      "stars": 5,
+      "quote": "Thank you so much rin po, ang galing niyo po kumuha, ang ganda ng shots!"
+     },
+     {
+      "name": "Arlan Obligar",
+      "stars": 5,
+      "quote": "The photos turned out so beautiful!! Actually, almost 100 photographers applied, and we chose you because you have a great portfolio!"
+     }
+    ]
+   },
+   "photos": []
+  }
+ ]
+}
