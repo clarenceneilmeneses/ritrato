@@ -71,7 +71,7 @@ body.past-hero .hud { opacity: 0 !important; visibility: hidden; }
 .hud-br { bottom: 22px; right: 46px; font-variant-numeric: tabular-nums; }
 .rec { width: 7px; height: 7px; border-radius: 50%; background: #ff3b30; animation: blink 1.2s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
-@media (max-width: 760px) { .hud-tl, .hud-bl { display: none; } .hud-br { right: 30px; bottom: 18px; } }
+@media (max-width: 760px) { .hud-tl, .hud-bl, .hud-br { display: none; } }
 
 /* ---------------- nav ---------------- */
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 26px 46px; mix-blend-mode: difference; opacity: 0; transform: translateY(-110%); pointer-events: none; transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .5s; }
