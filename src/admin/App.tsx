@@ -12,7 +12,7 @@ import type {
   AboutContent, Content, GalleryContent, Section, SectionContent, SectionType, TestimonialsContent, TextContent,
 } from "../shared/types";
 
-type View = "hero" | "booking" | "seo" | `s:${string}`;
+type View = "hero" | "booking" | "seo" | "sections" | `s:${string}`;
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -153,13 +153,15 @@ const TYPE_ICON: Record<SectionType, IconName> = { gallery: "grid", testimonials
 const TYPE_HINT: Partial<Record<SectionType, string>> = {
   gallery: "A collage of photos", text: "A heading and paragraphs", testimonials: "Client reviews as cards", about: "Photo and a short bio",
 };
-const SITE_PAGES: { view: View; label: string; icon: IconName }[] = [
+const ADDABLE: SectionType[] = ["gallery", "text", "testimonials", "about"];
+/** The sidebar, in the order things appear on the site. "sections" opens the page sections. */
+const NAV: { view: View | "sections"; label: string; icon: IconName }[] = [
   { view: "hero", label: "Hero", icon: "image" },
+  { view: "sections", label: "Page sections", icon: "layers" },
   { view: "booking", label: "Booking & contact", icon: "mail" },
   { view: "seo", label: "Search & sharing", icon: "search" },
 ];
 const COLLAPSE_KEY = "ritrato-admin:sidebar-collapsed";
-const FOLD_KEY = "ritrato-admin:nav-folded";
 
 function sectionName(s: Section) {
   const c = s.content as unknown as Record<string, string>;
@@ -171,17 +173,30 @@ function readJson<T>(key: string, fallback: T): T {
 }
 function writeJson(key: string, v: unknown) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* preference only */ } }
 
-type Drawer = null | "all" | "sections";
+/** Closes a popover on an outside click or Escape. */
+function useDismiss(open: boolean, close: () => void, ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) close(); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    addEventListener("mousedown", down); addEventListener("keydown", esc);
+    return () => { removeEventListener("mousedown", down); removeEventListener("keydown", esc); };
+  }, [open, close, ref]);
+}
 
 function Dashboard({ session }: { session: Session }) {
   const [data, setData] = useState<Content | null>(null);
   const [view, setView] = useState<View>(() => (location.hash.slice(1) as View) || "hero");
-  const [drawer, setDrawer] = useState<Drawer>(null);
+  const [drawer, setDrawer] = useState(false);
   const [collapsed, setCollapsed] = useState(() => readJson(COLLAPSE_KEY, false));
   const [adding, setAdding] = useState(false);
+  const lastSection = useRef<string | null>(null);
   const scroller = useRef<HTMLElement>(null);
+  const addRef = useRef<HTMLDivElement>(null);
   const dirty = useRef(false);
   const setDirty = useCallback((d: boolean) => { dirty.current = d; }, []);
+  const closeAdd = useCallback(() => setAdding(false), []);
+  useDismiss(adding, closeAdd, addRef);
 
   const reload = useCallback(async () => {
     try { setData(await api.fetchAll()); } catch (e) { toast.error(e); }
@@ -189,6 +204,7 @@ function Dashboard({ session }: { session: Session }) {
   useEffect(() => { reload(); }, [reload]);
   useEffect(() => {
     history.replaceState(null, "", `#${view}`);
+    if (view.startsWith("s:")) lastSection.current = view.slice(2);
     scroller.current?.scrollTo(0, 0);
     window.scrollTo(0, 0);
   }, [view]);
@@ -197,17 +213,21 @@ function Dashboard({ session }: { session: Session }) {
     addEventListener("beforeunload", warn);
     return () => removeEventListener("beforeunload", warn);
   }, []);
-  // the drawer locks the page behind it, and Escape closes it
   useEffect(() => {
     if (!drawer) return;
     document.body.style.overflow = "hidden";
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(null); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(false); };
     addEventListener("keydown", esc);
     return () => { document.body.style.overflow = ""; removeEventListener("keydown", esc); };
   }, [drawer]);
+  // keep the open section's tab in view in the strip (it scrolls sideways on a phone)
+  useEffect(() => {
+    document.querySelector(".subtabs .subtab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [view, data]);
 
   const go = (v: View) => {
-    setDrawer(null);
+    setDrawer(false);
+    setAdding(false);
     if (v === view) return;
     if (dirty.current && !confirm("You have unsaved changes. Leave without saving?")) return;
     dirty.current = false;
@@ -217,18 +237,25 @@ function Dashboard({ session }: { session: Session }) {
 
   if (!data) return <Centered><span className="spinner" /></Centered>;
   const sections = data.sections;
+  const inSections = view.startsWith("s:") || view === "sections";
   const current = view.startsWith("s:") ? sections.find((s) => s.id === view.slice(2)) : null;
   const currentIndex = current ? sections.indexOf(current) : -1;
 
+  /** "Page sections": back to the one you had open, else the first. */
+  const openSections = () => {
+    const keep = sections.find((s) => s.id === lastSection.current) ?? sections[0];
+    go(keep ? `s:${keep.id}` : "sections");
+  };
+  const navTo = (v: View | "sections") => (v === "sections" ? openSections() : go(v));
+
   const addSection = async (type: SectionType) => {
     setAdding(false);
-    setDrawer(null);
     try {
       const s = await api.addSection(type, (sections.at(-1)?.position ?? 0) + 1, NEW_CONTENT[type]());
       await reload();
       dirty.current = false;
       setView(`s:${s.id}`);
-      toast.ok(`${TYPE_LABEL[type]} section added at the bottom of the page. Move it with the arrows up top.`);
+      toast.ok(`${TYPE_LABEL[type]} added at the bottom of the page. Move it with the arrows up top.`);
     } catch (e) { toast.error(e); }
   };
   const moveSection = async (i: number, dir: number) => {
@@ -246,8 +273,13 @@ function Dashboard({ session }: { session: Session }) {
   const removeSection = async (s: Section) => {
     const n = s.photos.length;
     if (!confirm(`Delete “${sectionName(s)}”${n ? ` and its ${n} photo${n > 1 ? "s" : ""}` : ""}? This can't be undone.\n\nTo take it off the site but keep it, use Hide instead.`)) return;
-    try { await api.deleteSection(s); dirty.current = false; setView("hero"); await reload(); toast.ok("Section deleted."); }
-    catch (e) { toast.error(e); }
+    const i = sections.indexOf(s);
+    const neighbour = sections[i + 1] ?? sections[i - 1];
+    try {
+      await api.deleteSection(s); dirty.current = false;
+      setView(neighbour ? `s:${neighbour.id}` : "sections");
+      await reload(); toast.ok("Section deleted.");
+    } catch (e) { toast.error(e); }
   };
 
   const props: EditorProps = { data, reload, setDirty };
@@ -255,7 +287,15 @@ function Dashboard({ session }: { session: Session }) {
   if (view === "hero") editor = <HeroEditor {...props} />;
   else if (view === "booking") editor = <BookingEditor {...props} />;
   else if (view === "seo") editor = <SeoEditor {...props} />;
-  else if (current) {
+  else if (view === "sections" || !current) {
+    editor = (
+      <div className="panel">
+        <h1 className="panel-title">Page sections</h1>
+        <p className="panel-intro">{sections.length ? "Pick a section above." : "There are no sections between the hero and the booking line yet. Add one:"}</p>
+        <div className="add-grid">{ADDABLE.map((t) => <AddChoice key={t} type={t} onPick={addSection} />)}</div>
+      </div>
+    );
+  } else {
     const sp = { ...props, section: current };
     // keyed by section so switching sections starts a fresh editor
     editor = (
@@ -266,10 +306,10 @@ function Dashboard({ session }: { session: Session }) {
         }[current.type]}
       </div>
     );
-  } else editor = <div className="panel"><p className="muted">That section no longer exists.</p></div>;
+  }
 
-  const sitePage = SITE_PAGES.find((p) => p.view === view);
-  const crumbs = current ? ["Page sections", sectionName(current)] : ["Site", sitePage?.label ?? ""];
+  const navItem = NAV.find((n) => (n.view === "sections" ? inSections : n.view === view));
+  const crumbs = current ? ["Page sections", sectionName(current)] : [navItem?.label ?? ""];
 
   // move / hide / delete for the open section: page actions live in the top bar
   const sectionTools = current && (
@@ -281,11 +321,18 @@ function Dashboard({ session }: { session: Session }) {
     </div>
   );
 
-  const nav = (opts: { collapsed?: boolean; only?: "sections" }) => (
-    <NavList
-      collapsed={!!opts.collapsed} only={opts.only} view={view} sections={sections} go={go}
-      adding={adding} setAdding={setAdding} addSection={addSection}
-    />
+  const navList = (isCollapsed: boolean) => (
+    <nav className="nav-list">
+      {NAV.map((n) => {
+        const active = n.view === "sections" ? inSections : n.view === view;
+        return (
+          <button key={n.view} type="button" className={`nav-item ${active ? "active" : ""}`} onClick={() => navTo(n.view)}
+            title={isCollapsed ? n.label : undefined} aria-label={isCollapsed ? n.label : undefined} aria-current={active || undefined}>
+            <Icon name={n.icon} />{!isCollapsed && <span className="nav-label">{n.label}</span>}
+          </button>
+        );
+      })}
+    </nav>
   );
 
   return (
@@ -298,33 +345,63 @@ function Dashboard({ session }: { session: Session }) {
             <Icon name={collapsed ? "panelOpen" : "panelClose"} size={16} />
           </button>
         </div>
-        {nav({ collapsed })}
+        {navList(collapsed)}
       </aside>
 
       {/* phone: the same menu as a drawer */}
-      <div className={`drawer-scrim ${drawer ? "open" : ""}`} onClick={() => setDrawer(null)} />
+      <div className={`drawer-scrim ${drawer ? "open" : ""}`} onClick={() => setDrawer(false)} />
       <aside className={`drawer ${drawer ? "open" : ""}`} aria-hidden={!drawer} role="dialog" aria-label="Menu">
-        <div className="rail-head"><Wordmark /><button type="button" className="rail-toggle" aria-label="Close menu" onClick={() => setDrawer(null)}><Icon name="x" size={16} /></button></div>
-        {drawer && nav({ only: drawer === "sections" ? "sections" : undefined })}
+        <div className="rail-head"><Wordmark /><button type="button" className="rail-toggle" aria-label="Close menu" onClick={() => setDrawer(false)}><Icon name="x" size={16} /></button></div>
+        {navList(false)}
       </aside>
 
       <div className="stage">
         <div className="content-card">
           <header className="topbar">
-            <nav aria-label="Breadcrumb" className="crumbs">
-              {crumbs.map((c, i) => (
-                <span key={i} className={i === crumbs.length - 1 ? "crumb now" : "crumb"}>
-                  {i > 0 && <Icon name="chevRight" size={14} className="crumb-sep" />}{c}
-                </span>
-              ))}
-            </nav>
-            <div className="top-right">
-              {sectionTools}
-              <div className="top-pill">
-                <a className="pill-btn worded" href="/" target="_blank" rel="noopener"><Icon name="external" size={16} /><span>View site</span></a>
+            <div className="topbar-row">
+              <nav aria-label="Breadcrumb" className="crumbs">
+                {crumbs.map((c, i) => (
+                  <span key={i} className={i === crumbs.length - 1 ? "crumb now" : "crumb"}>
+                    {i > 0 && <Icon name="chevRight" size={14} className="crumb-sep" />}{c}
+                  </span>
+                ))}
+              </nav>
+              <div className="top-right">
+                {sectionTools}
+                <div className="top-pill">
+                  <a className="pill-btn worded" href="/" target="_blank" rel="noopener"><Icon name="external" size={16} /><span>View site</span></a>
+                </div>
+                <AccountMenu email={session.user.email ?? ""} />
               </div>
-              <AccountMenu email={session.user.email ?? ""} />
             </div>
+
+            {/* the page's sections as tabs, top to bottom, with + at the end */}
+            {inSections && (
+              <div className="subtabs-row" ref={addRef}>
+                <div className="subtabs">
+                  {sections.map((s) => (
+                    <button key={s.id} type="button" className={`subtab ${view === `s:${s.id}` ? "active" : ""} ${s.visible ? "" : "off"}`}
+                      onClick={() => go(`s:${s.id}`)} title={s.visible ? undefined : "Hidden from the site"}>
+                      {!s.visible && <Icon name="eyeOff" size={13} />}{sectionName(s)}
+                    </button>
+                  ))}
+                  <button type="button" className={`subtab add ${adding ? "active" : ""}`} onClick={() => setAdding(!adding)} aria-expanded={adding} aria-label="Add a section" title="Add a section">
+                    <Icon name="plus" size={16} />
+                  </button>
+                </div>
+                {adding && (
+                  <div className="menu add-pop" role="menu">
+                    <div className="menu-label"><strong>Add a section</strong><span>It goes at the bottom of the page</span></div>
+                    {ADDABLE.map((t) => (
+                      <button type="button" key={t} className="menu-item tall" role="menuitem" onClick={() => addSection(t)}>
+                        <Icon name={TYPE_ICON[t]} size={18} />
+                        <span><strong>{TYPE_LABEL[t]}</strong><small>{TYPE_HINT[t]}</small></span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </header>
           <main ref={scroller} className="scroll">
             {current && !current.visible && <div className="hidden-banner"><Icon name="eyeOff" size={16} />This section is hidden from the site. Use the eye button up top to show it.</div>}
@@ -337,12 +414,21 @@ function Dashboard({ session }: { session: Session }) {
       <nav className="navpill-dock" aria-label="Main sections">
         <div className="navpill">
           <NavTab active={view === "hero"} icon="image" label="Hero" onClick={() => go("hero")} />
-          <NavTab active={!!current || drawer === "sections"} icon="layers" label="Sections" onClick={() => setDrawer("sections")} />
+          <NavTab active={inSections} icon="layers" label="Sections" onClick={openSections} />
           <NavTab active={view === "booking"} icon="mail" label="Contact" onClick={() => go("booking")} />
-          <NavTab active={view === "seo" || drawer === "all"} icon="more" label="More" onClick={() => setDrawer("all")} />
+          <NavTab active={view === "seo" || drawer} icon="more" label="More" onClick={() => setDrawer(true)} />
         </div>
       </nav>
     </div>
+  );
+}
+
+function AddChoice({ type, onPick }: { type: SectionType; onPick: (t: SectionType) => void }) {
+  return (
+    <button type="button" className="add-choice" onClick={() => onPick(type)}>
+      <Icon name={TYPE_ICON[type]} size={22} />
+      <strong>{TYPE_LABEL[type]}</strong><small>{TYPE_HINT[type]}</small>
+    </button>
   );
 }
 
@@ -363,72 +449,11 @@ function NavTab({ active, icon, label, onClick }: { active: boolean; icon: IconN
   );
 }
 
-function NavList({ collapsed, only, view, sections, go, adding, setAdding, addSection }: {
-  collapsed: boolean; only?: "sections"; view: View; sections: Section[]; go: (v: View) => void;
-  adding: boolean; setAdding: (b: boolean) => void; addSection: (t: SectionType) => void;
-}) {
-  const [folded, setFolded] = useState<string[]>(() => readJson(FOLD_KEY, []));
-  const fold = (g: string) => setFolded((f) => { const n = f.includes(g) ? f.filter((x) => x !== g) : [...f, g]; writeJson(FOLD_KEY, n); return n; });
-
-  const item = (key: string, active: boolean, icon: IconName, label: React.ReactNode, onClick: () => void, dim = false, tip?: string) => (
-    <button key={key} type="button" className={`nav-item ${active ? "active" : ""} ${dim ? "dim" : ""}`} onClick={onClick} title={collapsed ? tip : undefined} aria-label={collapsed ? tip : undefined} aria-current={active || undefined}>
-      <Icon name={icon} />
-      {!collapsed && <span className="nav-label">{label}</span>}
-    </button>
-  );
-
-  const group = (label: string, children: React.ReactNode, extra?: React.ReactNode) => {
-    // the open page's group never folds away
-    const isFolded = !collapsed && folded.includes(label) && !(label === "Site" ? !view.startsWith("s:") : view.startsWith("s:"));
-    return (
-      <div className="nav-group">
-        {collapsed ? <div className="nav-gap" /> : (
-          <button type="button" className="nav-group-head" onClick={() => fold(label)} aria-expanded={!isFolded}>
-            <Icon name="chevRight" size={12} className={isFolded ? "" : "rot"} />{label.toUpperCase()}{extra}
-          </button>
-        )}
-        {!isFolded && <div className="nav-items">{children}</div>}
-      </div>
-    );
-  };
-
-  return (
-    <nav className="nav-list">
-      {only !== "sections" && group("Site", SITE_PAGES.map((p) => item(p.view, view === p.view, p.icon, p.label, () => go(p.view), false, p.label)))}
-      {group("Page sections", (
-        <>
-          {sections.map((s) => item(
-            s.id, view === `s:${s.id}`, TYPE_ICON[s.type],
-            <>{sectionName(s)}{!s.visible && <em className="nav-tag">Hidden</em>}</>,
-            () => go(`s:${s.id}`), !s.visible, sectionName(s),
-          ))}
-          {item("add", adding, "plus", "Add a section", () => setAdding(!adding), false, "Add a section")}
-          {adding && (
-            <div className={`add-menu ${collapsed ? "floating" : ""}`}>
-              {(["gallery", "text", "testimonials", "about"] as SectionType[]).map((t) => (
-                <button type="button" key={t} onClick={() => addSection(t)}>
-                  <Icon name={TYPE_ICON[t]} />
-                  <span><strong>{TYPE_LABEL[t]}</strong><small>{TYPE_HINT[t]}</small></span>
-                </button>
-              ))}
-            </div>
-          )}
-        </>
-      ))}
-    </nav>
-  );
-}
-
 function AccountMenu({ email }: { email: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    addEventListener("mousedown", close); addEventListener("keydown", esc);
-    return () => { removeEventListener("mousedown", close); removeEventListener("keydown", esc); };
-  }, [open]);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, close, ref);
   return (
     <div className="account" ref={ref}>
       <button type="button" className="avatar" aria-label="Account menu" aria-expanded={open} onClick={() => setOpen(!open)}>
