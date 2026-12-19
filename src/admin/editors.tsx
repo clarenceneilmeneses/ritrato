@@ -105,15 +105,15 @@ export function BookingEditor(p: EditorProps) {
   const { draft, setDraft, bar } = useSiteDraft(p);
   const set = <K extends keyof SiteContent>(k: K, v: Partial<SiteContent[K]>) => setDraft({ ...draft, [k]: { ...draft[k], ...v } });
   return (
-    <Panel title="Booking & contact" intro="The big closing line, the round button, and how people reach Max.">
+    <Panel title="Booking & contact" intro="The big closing line and how people reach Max.">
       <Card title="Closing line">
         <div className="grid2">
           <Field label="First line"><Text value={draft.cta.line1} onChange={(v) => set("cta", { line1: v })} /></Field>
           <Field label="Second line"><Text value={draft.cta.line2} onChange={(v) => set("cta", { line2: v })} /></Field>
         </div>
-        <Field label="Button text" hint="Also used for the button in the top bar."><Text value={draft.cta.button} onChange={(v) => set("cta", { button: v })} maxLength={22} /></Field>
+        <Field label="Top bar button" hint="The button in the top-right corner. It opens the first contact below."><Text value={draft.cta.button} onChange={(v) => set("cta", { button: v })} maxLength={22} /></Field>
       </Card>
-      <Card title="Contact" aside={<span className="muted">Empty ones are hidden. The round button opens the first one that's filled in.</span>}>
+      <Card title="Contact" aside={<span className="muted">Shown as buttons with icons under the closing line. Empty ones are hidden.</span>}>
         <div className="grid2">
           <Field label="Email"><Text value={draft.contact.email} placeholder="hello@ritratonimax.com" onChange={(v) => set("contact", { email: v.trim() })} /></Field>
           <Field label="Phone"><Text value={draft.contact.phone} placeholder="+63 917 000 0000" onChange={(v) => set("contact", { phone: v })} /></Field>
@@ -330,13 +330,11 @@ export function GalleryEditor(p: SectionEditorProps) {
       <Card title="Details">
         <div className="grid2">
           <Field label="Title"><Text value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} /></Field>
-          <Field label="Short line" hint="Under the frame count, top right."><Text value={draft.note} onChange={(v) => setDraft({ ...draft, note: v })} /></Field>
           <Field label="How the photos come in" hint={effect?.hint}>
             <select className="input" value={draft.effect} onChange={(e) => setDraft({ ...draft, effect: e.target.value as GalleryContent["effect"] })}>
               {EFFECTS.map((e) => <option key={e.value} value={e.value}>{e.label}</option>)}
             </select>
           </Field>
-          <Field label="Camera settings in the corner" hint="Just for show, e.g. f/1.8  1/200  ISO 100."><Text value={draft.exposure} onChange={(v) => setDraft({ ...draft, exposure: v })} /></Field>
         </div>
       </Card>
 

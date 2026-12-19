@@ -262,7 +262,7 @@ function Dashboard({ session }: { session: Session }) {
             <button type="button" className="btn ghost wide" onClick={() => setAdding(!adding)}>+ Add a section</button>
             {adding && (
               <div className="add-menu">
-                {(["gallery", "text", "testimonials", "about", "marquee"] as SectionType[]).map((t) => (
+                {(["gallery", "text", "testimonials", "about"] as SectionType[]).map((t) => (
                   <button type="button" key={t} onClick={() => addSection(t)}><span>{TYPE_ICON[t]}</span>{TYPE_LABEL[t]}</button>
                 ))}
               </div>

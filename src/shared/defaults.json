@@ -100,19 +100,9 @@
    "photos": []
   },
   {
-   "id": "6a94f0d5-5fed-450a-8f20-fa2e210679a9",
-   "type": "marquee",
-   "position": 1,
-   "visible": true,
-   "content": {
-    "words": []
-   },
-   "photos": []
-  },
-  {
    "id": "59850a01-50da-4d78-8533-005f25e12aa8",
    "type": "gallery",
-   "position": 2,
+   "position": 1,
    "visible": true,
    "content": {
     "title": "Portraits",
@@ -272,7 +262,7 @@
   {
    "id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
    "type": "gallery",
-   "position": 3,
+   "position": 2,
    "visible": true,
    "content": {
     "title": "Graduations",
@@ -432,7 +422,7 @@
   {
    "id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
    "type": "gallery",
-   "position": 4,
+   "position": 3,
    "visible": true,
    "content": {
     "title": "Weddings",
@@ -560,7 +550,7 @@
   {
    "id": "b6864db8-3684-4ddd-b974-087af84b08c6",
    "type": "gallery",
-   "position": 5,
+   "position": 4,
    "visible": true,
    "content": {
     "title": "Events",
@@ -672,7 +662,7 @@
   {
    "id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
    "type": "gallery",
-   "position": 6,
+   "position": 5,
    "visible": true,
    "content": {
     "title": "Food Photography",
@@ -768,7 +758,7 @@
   {
    "id": "634f4de5-11ad-4da4-b794-81494511450f",
    "type": "testimonials",
-   "position": 7,
+   "position": 6,
    "visible": true,
    "content": {
     "title": "Client Testimonials",

@@ -13,7 +13,7 @@ import Lenis from "lenis";
 import { loadContent } from "../shared/content";
 import { collageLayout } from "../shared/layout";
 import type {
-  AboutContent, Box, Content, Effect, GalleryContent, MarqueeContent, Pic, Section,
+  AboutContent, Box, Content, Effect, GalleryContent, Pic, Section,
   TestimonialsContent, TextContent,
 } from "../shared/types";
 
@@ -39,8 +39,6 @@ interface Chapter {
   key: string;
   title: string;
   fx: Effect;
-  note: string;
-  exp: string;
   ratio: number;
   fits: boolean; // short enough to pin on one screen
   items: { url: string; w: number; h: number; box: Box; alt: string }[];
@@ -66,7 +64,6 @@ function render(content: Content) {
   buildHeroPhotos(site.hero.photos);
 
   // the sections, in the order set in the admin
-  const galleries = sections.filter((s) => s.type === "gallery");
   let gi = 0;
   const ids = new Set<string>();
   const anchor = (want: string, fallback: string) => {
@@ -77,7 +74,6 @@ function render(content: Content) {
   const html = sections.map((s) => {
     switch (s.type) {
       case "about": return renderAbout(s as Section<AboutContent>, anchor("about", "about-" + s.id.slice(0, 6)));
-      case "marquee": return renderMarquee(s as Section<MarqueeContent>, galleries);
       case "gallery": return renderGallery(s as Section<GalleryContent>, gi++, anchor(gi === 1 ? "work" : "g-" + s.id.slice(0, 6), "g-" + s.id.slice(0, 6)));
       case "testimonials": return renderTestimonials(s as Section<TestimonialsContent>, anchor("kind-words", "kind-" + s.id.slice(0, 6)));
       case "text": return renderText(s as Section<TextContent>, "t-" + s.id.slice(0, 6));
@@ -93,12 +89,10 @@ function render(content: Content) {
   // CTA + footer
   $('[data-cta="line1"]').textContent = site.cta.line1;
   $('[data-cta="line2"]').textContent = site.cta.line2;
-  $('[data-cta="button"]').textContent = site.cta.button;
-  $(".book-ring textPath").textContent = `${site.cta.button} · ${site.cta.button} · TARA NA · `.toUpperCase();
   $(".nav-cta").textContent = site.cta.button;
   $(".foot-tag").textContent = site.footer.tagline;
   buildContact();
-  $(".hud-br").innerHTML = `FRM <span class="hud-frm">000</span>/${String(TOTAL_FRAMES).padStart(3, "0")}`;
+  $(".hud-total").textContent = String(TOTAL_FRAMES).padStart(3, "0");
 }
 
 function renderAbout(s: Section<AboutContent>, id: string) {
@@ -120,36 +114,27 @@ function renderAbout(s: Section<AboutContent>, id: string) {
   </section>`;
 }
 
-function renderMarquee(s: Section<MarqueeContent>, galleries: Section[]) {
-  const words = s.content.words?.filter(Boolean).length
-    ? s.content.words.filter(Boolean)
-    : galleries.map((g) => (g.content as GalleryContent).title);
-  if (!words.length) return "";
-  return `<div class="marquee" aria-hidden="true"><div class="marquee-track">${words.map((w) => `<span>${esc(w)}</span><b>✦</b>`).join("")}</div></div>`;
-}
-
 function renderGallery(s: Section<GalleryContent>, index: number, id: string) {
   const c = s.content;
   const photos = s.photos || [];
   if (!photos.length) return "";
   const layout = collageLayout(c, photos);
   const ch: Chapter = {
-    key: s.id, title: c.title, fx: c.effect || "pile", note: c.note || "", exp: c.exposure || "",
+    key: s.id, title: c.title, fx: c.effect || "pile",
     ratio: layout.ratio, fits: layout.ratio <= 0.62,
     items: photos.map((p, i) => ({ url: p.url, w: p.width, h: p.height, box: layout.boxes[i], alt: p.alt || `${c.title} photo ${i + 1}` })),
   };
   CHAPTERS.push(ch);
   const tiles = ch.items.map((it, i) => {
     const [x, y, bw, bh] = it.box;
-    return `<a class="tile${it.w / it.h > 1.2 ? " is-wide" : ""}" href="${esc(it.url)}" data-ch="${s.id}" data-i="${i}" data-lock
+    return `<a class="tile${it.w / it.h > 1.2 ? " is-wide" : ""}" href="${esc(it.url)}" data-ch="${s.id}" data-i="${i}"
       style="left:${x}%;top:${y}%;width:${bw}%;height:${bh}%"
       aria-label="${esc(c.title)} photo ${i + 1} of ${ch.items.length}, open larger">
       <div class="tile-in"><img src="${esc(it.url)}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"><span class="tile-flash"></span></div></a>`;
   }).join("");
   return `<section class="chapter${ch.fits ? "" : " is-tall"}" id="${id}" data-key="${s.id}" data-hud="${esc(c.title)}">
     <div class="ch-head">
-      <h2 class="ch-title"><span class="ch-num">${String(index + 1).padStart(2, "0")}</span><span class="ch-word">${esc(c.title)}</span></h2>
-      <p class="ch-meta"><strong>${String(ch.items.length).padStart(2, "0")} frames</strong>${esc(ch.note)}</p>
+      <h2 class="ch-title"><span class="ch-word">${esc(c.title)}</span></h2>
     </div>
     <div class="collage" style="--ratio:${ch.ratio}">${tiles}</div>
   </section>`;
@@ -188,7 +173,7 @@ function renderText(s: Section<TextContent>, id: string) {
 /* where the hero prints float: [left vw, top vh, width vw, depth] */
 const HERO_SLOTS: [number, number, number, number][] = [
   [5, 12, 12.5, .9], [80, 9, 13, 1.2], [69, 64, 17, 1], [9, 58, 11, 1.3], [89, 44, 9, .7],
-  [29, 5, 13, .6], [33, 76, 15, .8], [56, 3, 12, .7], [-1.5, 35, 8.5, .5], [55, 80, 8.5, 1.1],
+  [29, 5, 13, .6], [21, 76, 13, .8], [56, 3, 12, .7], [-1.5, 35, 8.5, .5], [62, 82, 8.5, 1.1],
 ];
 function buildHeroPhotos(photos: Pic[]) {
   const wrap = $(".hero-photos");
@@ -216,22 +201,30 @@ function wrapHeroLetters() {
   });
 }
 
+const ICONS = {
+  email: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11Z"/><path d="m3.5 6 8.5 7 8.5-7"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/>',
+  facebook: '<path d="M14 21v-7.5h2.6l.4-3H14V8.6c0-.9.3-1.5 1.6-1.5H17V4.4A19 19 0 0 0 14.8 4.3C12.6 4.3 11 5.6 11 8.1v2.4H8.5v3H11V21"/>',
+  phone: '<path d="M5 4h3.5l1.5 4-2 1.3a11 11 0 0 0 6.7 6.7L16 14l4 1.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z"/>',
+};
+const icon = (k: keyof typeof ICONS) =>
+  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+
 function buildContact() {
-  const items: [string, string][] = [];
-  if (CONTACT.email) items.push([`mailto:${CONTACT.email}`, CONTACT.email]);
-  if (CONTACT.instagram) items.push([normUrl(CONTACT.instagram, "instagram.com"), "Instagram ↗"]);
-  if (CONTACT.facebook) items.push([normUrl(CONTACT.facebook, "facebook.com"), "Facebook ↗"]);
-  if (CONTACT.phone) items.push([`tel:${CONTACT.phone.replace(/[^\d+]/g, "")}`, CONTACT.phone]);
-  $(".contact-links").innerHTML = items.map(([href, label]) => {
+  const items: [keyof typeof ICONS, string, string][] = [];
+  if (CONTACT.email) items.push(["email", `mailto:${CONTACT.email}`, CONTACT.email]);
+  if (CONTACT.instagram) items.push(["instagram", normUrl(CONTACT.instagram, "instagram.com"), "Instagram"]);
+  if (CONTACT.facebook) items.push(["facebook", normUrl(CONTACT.facebook, "facebook.com"), "Facebook"]);
+  if (CONTACT.phone) items.push(["phone", `tel:${CONTACT.phone.replace(/[^\d+]/g, "")}`, CONTACT.phone]);
+  $(".contact-links").innerHTML = items.map(([k, href, label]) => {
     const ext = href.startsWith("http") ? ' target="_blank" rel="noopener"' : "";
-    return `<li><a href="${esc(href)}"${ext} data-hover>${esc(label)}</a></li>`;
+    return `<li><a href="${esc(href)}"${ext}>${icon(k)}<span>${esc(label)}</span></a></li>`;
   }).join("");
-  const btn = $("[data-contact-primary]");
+  // the top-bar button goes straight to the first way to reach him
   if (items.length) {
-    btn.href = items[0][0];
-    if (items[0][0].startsWith("http")) { btn.target = "_blank"; btn.rel = "noopener"; }
-  } else {
-    btn.href = "#book";
+    const nav = $(".nav-cta");
+    nav.href = items[0][1];
+    if (items[0][1].startsWith("http")) { nav.target = "_blank"; nav.rel = "noopener"; }
   }
   $(".year").textContent = new Date().getFullYear();
 }
@@ -259,73 +252,19 @@ function scrollToTarget(target: string | number) {
 }
 document.addEventListener("click", (e) => {
   const a = (e.target as Element).closest('a[href^="#"]');
-  if (!a || a.hasAttribute("data-contact-primary")) return;
+  if (!a) return;
   const id = a.getAttribute("href")!;
   e.preventDefault();
   scrollToTarget(id === "#top" ? 0 : id);
 });
 
-/* ================================================================ HUD == */
-const DEFAULT_EXP = "f/1.8  1/250  ISO 200";
-function setHud(name: string, exp?: string) {
-  const hudSec = $(".hud-sec");
-  if (hudSec.textContent !== name) {
-    gsap.fromTo(hudSec, { opacity: 0 }, { opacity: 1, duration: .4 });
-    hudSec.textContent = name;
-  }
-  scramble($(".hud-exp"), (exp || DEFAULT_EXP).replace(/ {2}/g, "\u00a0\u00a0"));
-}
-function scramble(el: any, text: string) {
-  if (el._to === text) return;
-  el._to = text;
-  const chars = "0123456789/.";
-  const o = { p: 0 };
-  gsap.to(o, {
-    p: 1, duration: .5, ease: "none",
-    onUpdate() {
-      const n = Math.floor(o.p * text.length);
-      el.textContent = text.slice(0, n) + [...text.slice(n)].map((c) => (/\s/.test(c) ? c : chars[(Math.random() * chars.length) | 0])).join("");
-    },
-    onComplete() { el.textContent = text; },
-  });
-}
-let lastFrame = -1;
-function setFrame(n: number) {
-  n = Math.max(0, Math.min(TOTAL_FRAMES, Math.round(n)));
-  if (n !== lastFrame) { $(".hud-frm").textContent = String(n).padStart(3, "0"); lastFrame = n; }
-}
-
-/* ============================================================= cursor == */
-function initCursor() {
-  const cursor = $(".cursor");
-  if (!finePointer || reduced) return;
-  document.body.classList.add("has-cursor");
-  const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
-  let lockEl: Element | null = null, hoverEl: Element | null = null;
-  const qx = gsap.quickTo(cursor, "x", { duration: .32, ease: "power3" });
-  const qy = gsap.quickTo(cursor, "y", { duration: .32, ease: "power3" });
-  const qw = gsap.quickTo(cursor, "width", { duration: .35, ease: "power3" });
-  const qh = gsap.quickTo(cursor, "height", { duration: .35, ease: "power3" });
-  window.addEventListener("pointermove", (e) => {
-    mouse.x = e.clientX; mouse.y = e.clientY;
-    gsap.to(cursor, { opacity: 1, duration: .3, overwrite: "auto" });
-  });
-  document.addEventListener("pointerover", (e) => {
-    const t = e.target as Element;
-    lockEl = t.closest("[data-lock]");
-    hoverEl = lockEl ? null : t.closest("a, button, [data-hover], .note");
-    cursor.classList.toggle("is-lock", !!lockEl);
-  });
-  document.documentElement.addEventListener("pointerleave", () => gsap.to(cursor, { opacity: 0, duration: .3 }));
-  gsap.ticker.add(() => {
-    if (lockEl && !$(".lb:not([hidden])")) {
-      const r = lockEl.getBoundingClientRect();
-      const pad = 10;
-      qx(r.left + pad); qy(r.top + pad); qw(r.width - pad * 2); qh(r.height - pad * 2);
-    } else {
-      const s = hoverEl ? 56 : 34;
-      qx(mouse.x - s / 2); qy(mouse.y - s / 2); qw(s); qh(s);
-    }
+/* ===================================== hero vs. rest of the page == */
+/** The camera frame belongs to the hero; the nav only arrives once you've scrolled past it. */
+function heroChrome() {
+  ScrollTrigger.create({
+    trigger: ".hero", start: "top top", end: () => `+=${innerHeight * 0.9}`,
+    onLeave: () => document.body.classList.add("past-hero"),
+    onEnterBack: () => document.body.classList.remove("past-hero"),
   });
 }
 
@@ -367,7 +306,6 @@ async function boot() {
   gsap.to(shown, { v: 20, duration: .4, onUpdate: setCount });
   render(content);
   wrapHeroLetters();
-  initCursor();
   const first = [...content.site.hero.photos.slice(0, HERO_SLOTS.length).map((p) => p.url)];
   const about = content.sections.find((s) => s.type === "about")?.content as AboutContent | undefined;
   if (about?.photo) first.push(about.photo.url);
@@ -378,7 +316,7 @@ async function boot() {
   if (reduced) {
     $(".loader").remove();
     document.body.classList.remove("is-loading");
-    gsap.set([".nav", ".hud"], { opacity: 1 });
+    gsap.set(".hud", { opacity: 1 });
     initScroll();
     return;
   }
@@ -417,7 +355,7 @@ function intro() {
     .to(nimax, { opacity: 1, x: 0, duration: .8, stagger: .05 }, "<.3")
     .to(".hero-sub", { letterSpacing: ".14em", opacity: 1, duration: 1.6 }, "<-.2")
     .to(photos, { scale: 1, opacity: 1, rotation: () => gsap.utils.random(-5, 5), duration: 1.6, stagger: { each: .06, from: "random" } }, "<-.6")
-    .to([".nav", ".hud"], { opacity: 1, duration: 1 }, "<.4")
+    .to(".hud", { opacity: 1, duration: 1 }, "<.4")
     .to(".scroll-hint", { opacity: 1, duration: 1 }, "<.3")
     .add(() => {
       $(".loader").remove();
@@ -430,6 +368,7 @@ function intro() {
 /* ===================================================== scroll effects == */
 function initScroll() {
   heroMouse();
+  heroChrome();
   const mm = gsap.matchMedia();
   mm.add({
     desktop: "(min-width: 761px)",
@@ -440,7 +379,6 @@ function initScroll() {
     if (motion) {
       heroTunnel();
       $$(".about").forEach(aboutIn);
-      $$(".marquee").forEach(marquee);
       CHAPTERS.forEach((ch) => (desktop && ch.fits ? chapterPinned(ch) : chapterReveal(ch)));
       $$(".kind").forEach((k) => kindIn(k, desktop));
       $$(".textblock").forEach(textIn);
@@ -448,7 +386,6 @@ function initScroll() {
       // the nav aperture turns as you scroll
       ScrollTrigger.create({ start: 0, end: "max", onUpdate: (s) => gsap.set(".nav-logo .lg-ap", { rotation: s.scroll() * .25, svgOrigin: AP_ORIGIN }) });
     }
-    hudTriggers(desktop && motion);
   });
   ScrollTrigger.refresh();
 }
@@ -503,21 +440,6 @@ function aboutIn(sec: HTMLElement) {
   if (photo) gsap.to($("img", photo), { yPercent: -10, ease: "none", scrollTrigger: { trigger: sec, start: "top bottom", end: "bottom top", scrub: true } });
 }
 
-function marquee(el: HTMLElement) {
-  const track = $(".marquee-track", el);
-  if (!track.dataset.cloned) { track.innerHTML += track.innerHTML; track.dataset.cloned = "1"; }
-  const loop = gsap.to(track, { xPercent: -50, duration: 28, ease: "none", repeat: -1 });
-  const skew = gsap.quickTo(track, "skewX", { duration: .5, ease: "power3" });
-  ScrollTrigger.create({
-    trigger: el, start: "top bottom", end: "bottom top",
-    onUpdate: (s) => {
-      const v = s.getVelocity();
-      gsap.to(loop, { timeScale: s.direction * (1 + Math.min(Math.abs(v) / 300, 5)), duration: .3, overwrite: true });
-      skew(gsap.utils.clamp(-12, 12, -v / 120));
-    },
-  });
-}
-
 /* ----------------------------------------------- chapters, pinned ---- */
 function chapterPinned(ch: Chapter) {
   const sec = $(`[data-key="${ch.key}"]`);
@@ -538,8 +460,6 @@ function chapterPinned(ch: Chapter) {
     defaults: { ease: "power3.out" },
     scrollTrigger: {
       trigger: sec, start: "top top", end: "+=140%", pin: true, scrub: 1, invalidateOnRefresh: true,
-      onUpdate: (s) => setFrame(framesBefore(ch.key) + s.progress * 1.25 * ch.items.length),
-      onToggle: (s) => { if (s.isActive) setHud(ch.title, ch.exp); },
     },
   });
 
@@ -596,25 +516,12 @@ function chapterReveal(ch: Chapter) {
       scrollTrigger: { trigger: t, start: "top 85%" },
     });
   });
-  ScrollTrigger.create({
-    trigger: sec, start: "top 60%", end: "bottom 60%",
-    onUpdate: (s) => setFrame(framesBefore(ch.key) + s.progress * ch.items.length),
-    onToggle: (s) => { if (s.isActive) setHud(ch.title, ch.exp); },
-  });
 }
 
 function titleIn(sec: HTMLElement) {
   const split = new SplitText($(".ch-word", sec), { type: "words,chars", mask: "chars" });
   gsap.timeline({ scrollTrigger: { trigger: sec, start: "top 75%" } })
-    .from(split.chars, { yPercent: 115, rotation: 6, duration: 1.1, stagger: .03, ease: "expo.out" })
-    .from($(".ch-num", sec), { opacity: 0, x: -20, duration: .8 }, "<.2")
-    .from($(".ch-meta", sec), { opacity: 0, y: 20, duration: .8 }, "<.2");
-}
-
-function framesBefore(key: string) {
-  let n = 0;
-  for (const c of CHAPTERS) { if (c.key === key) break; n += c.items.length; }
-  return n;
+    .from(split.chars, { yPercent: 115, rotation: 6, duration: 1.1, stagger: .03, ease: "expo.out" });
 }
 
 /* ---------------------------------------------------- testimonials ---- */
@@ -656,48 +563,8 @@ function bookIn() {
   const split = new SplitText(".bt-line", { type: "words,chars" });
   gsap.timeline({ scrollTrigger: { trigger: ".book", start: "top 65%" } })
     .from(split.chars, { yPercent: 120, skewX: -20, duration: 1.1, stagger: .03, ease: "expo.out" })
-    .from(".book-btn", { scale: 0, rotation: -180, duration: 1.2, ease: "elastic.out(1, .55)" }, "<.5")
     .from(".contact-links li", { y: 20, opacity: 0, duration: .7, stagger: .08 }, "<.2");
 
-  // the button leans toward the cursor
-  const btn = $(".book-btn");
-  if (finePointer) {
-    const bx = gsap.quickTo(btn, "x", { duration: .6, ease: "elastic.out(1, .4)" });
-    const by = gsap.quickTo(btn, "y", { duration: .6, ease: "elastic.out(1, .4)" });
-    btn.addEventListener("pointermove", (e: PointerEvent) => {
-      const r = btn.getBoundingClientRect();
-      bx((e.clientX - r.left - r.width / 2) * .35);
-      by((e.clientY - r.top - r.height / 2) * .35);
-    });
-    btn.addEventListener("pointerleave", () => { bx(0); by(0); });
-  }
-}
-// pressing "Book a shoot" fires the flash first
-$("[data-contact-primary]").addEventListener("click", (e: MouseEvent) => {
-  const href = (e.currentTarget as HTMLAnchorElement).getAttribute("href");
-  if (!href || href === "#book") e.preventDefault();
-  if (reduced) return;
-  const f = document.createElement("div");
-  f.className = "flash";
-  document.body.appendChild(f);
-  gsap.timeline({ onComplete: () => f.remove() })
-    .to(f, { opacity: .9, duration: .05 })
-    .to(f, { opacity: 0, duration: .8, ease: "power2.out" });
-});
-
-/* ---------------------------------------------------------------- HUD ---- */
-function hudTriggers(pinned: boolean) {
-  $$("[data-hud]").forEach((sec) => {
-    if (sec.classList.contains("chapter")) return; // galleries update the HUD themselves
-    ScrollTrigger.create({
-      trigger: sec, start: "top 55%", end: "bottom 55%",
-      onToggle: (s) => { if (s.isActive) setHud(sec.dataset.hud); },
-    });
-  });
-  const firstChapter = $(".chapter");
-  if (firstChapter) ScrollTrigger.create({ trigger: firstChapter, start: "top 60%", onLeaveBack: () => setFrame(0) });
-  ScrollTrigger.create({ trigger: ".book", start: "top 60%", onEnter: () => setFrame(TOTAL_FRAMES) });
-  void pinned;
 }
 
 /* =========================================================== lightbox == */

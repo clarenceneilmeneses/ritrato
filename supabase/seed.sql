@@ -20,10 +20,7 @@ begin
   values ('78e1e75e-c45c-4eb4-96fc-e5759771af5e', 'about', 0, true, '{"title":"Who am I?","intro":"Hi! I''m **Maximilian Hans Briones**—the creative behind Ritrato ni Max.","bullets":["Commercial photographer based in the Philippines with a background in editorial and fast-paced visual storytelling (including work with The Varsitarian)","Partners with brands, businesses, and creatives to produce clean, high-impact imagery that resonates with audiences","Blends strategy with authenticity, balancing technical precision and natural emotion","Passionate about collaboration and bringing brand visions to life","Approaches every shoot as an opportunity to translate a client''s message into compelling visuals while fostering a relaxed set environment where talent feels confident and aligned"],"tag":"The guy behind the lens","photo":{"url":"/img/max.jpg","width":1400,"height":1400}}'::jsonb);
 
   insert into public.sections (id, type, position, visible, content)
-  values ('6a94f0d5-5fed-450a-8f20-fa2e210679a9', 'marquee', 1, true, '{"words":[]}'::jsonb);
-
-  insert into public.sections (id, type, position, visible, content)
-  values ('59850a01-50da-4d78-8533-005f25e12aa8', 'gallery', 2, true, '{"title":"Portraits","note":"Styled & unscripted","effect":"pile","exposure":"f/1.8  1/200  ISO 100","layout":"original","ratio":0.3667}'::jsonb);
+  values ('59850a01-50da-4d78-8533-005f25e12aa8', 'gallery', 1, true, '{"title":"Portraits","note":"Styled & unscripted","effect":"pile","exposure":"f/1.8  1/200  ISO 100","layout":"original","ratio":0.3667}'::jsonb);
   insert into public.photos (id, section_id, url, storage_path, width, height, alt, position, box) values
     ('2acb9c9d-ce67-404a-968e-1b5771627b4c', '59850a01-50da-4d78-8533-005f25e12aa8', '/img/portraits/01.jpg', null, 592, 888, 'Portraits photo 1', 0, '[0,0,24.38,98.11]'::jsonb),
     ('1ccaca91-c042-4b0d-a927-a420e85c5c26', '59850a01-50da-4d78-8533-005f25e12aa8', '/img/portraits/02.jpg', null, 1067, 1600, 'Portraits photo 2', 1, '[22.36,51.33,14.51,48.67]'::jsonb),
@@ -36,7 +33,7 @@ begin
     ('e589e488-5085-4f8f-bf77-6c1aeb6ac763', '59850a01-50da-4d78-8533-005f25e12aa8', '/img/portraits/09.jpg', null, 648, 972, 'Portraits photo 9', 8, '[75.56,0,24.44,100]'::jsonb);
 
   insert into public.sections (id, type, position, visible, content)
-  values ('18531b46-e24d-4b89-8fcb-c4713ce4ecb8', 'gallery', 3, true, '{"title":"Graduations","note":"Caps up, class of forever","effect":"toss","exposure":"f/2.8  1/500  ISO 200","layout":"original","ratio":0.3743}'::jsonb);
+  values ('18531b46-e24d-4b89-8fcb-c4713ce4ecb8', 'gallery', 2, true, '{"title":"Graduations","note":"Caps up, class of forever","effect":"toss","exposure":"f/2.8  1/500  ISO 200","layout":"original","ratio":0.3743}'::jsonb);
   insert into public.photos (id, section_id, url, storage_path, width, height, alt, position, box) values
     ('2f675ac8-e28a-448c-b99f-3b4862c8f1ac', '18531b46-e24d-4b89-8fcb-c4713ce4ecb8', '/img/graduations/01.jpg', null, 683, 1025, 'Graduations photo 1', 0, '[0,0.19,24.24,99.81]'::jsonb),
     ('0159d30c-fa66-44af-bcfa-4accf2d59704', '18531b46-e24d-4b89-8fcb-c4713ce4ecb8', '/img/graduations/02.jpg', null, 832, 1248, 'Graduations photo 2', 1, '[23.96,0,12.64,49.54]'::jsonb),
@@ -49,7 +46,7 @@ begin
     ('64ee00f7-216e-4571-89ce-63d5636efc53', '18531b46-e24d-4b89-8fcb-c4713ce4ecb8', '/img/graduations/09.jpg', null, 1067, 1600, 'Graduations photo 9', 8, '[75,0.19,25,99.81]'::jsonb);
 
   insert into public.sections (id, type, position, visible, content)
-  values ('de79d17d-ef24-4c61-933e-dc969e5e0e70', 'gallery', 4, true, '{"title":"Weddings","note":"Vows, rings & quiet moments","effect":"iris","exposure":"f/1.4  1/160  ISO 400","layout":"original","ratio":0.375}'::jsonb);
+  values ('de79d17d-ef24-4c61-933e-dc969e5e0e70', 'gallery', 3, true, '{"title":"Weddings","note":"Vows, rings & quiet moments","effect":"iris","exposure":"f/1.4  1/160  ISO 400","layout":"original","ratio":0.375}'::jsonb);
   insert into public.photos (id, section_id, url, storage_path, width, height, alt, position, box) values
     ('5f1aa616-89c2-4e03-b34d-ff1de0d1de8d', 'de79d17d-ef24-4c61-933e-dc969e5e0e70', '/img/weddings/01.jpg', null, 711, 1066, 'Weddings photo 1', 0, '[0,0.37,24.24,99.63]'::jsonb),
     ('0b986ca0-c4c5-406b-a7d6-96a1978c721b', 'de79d17d-ef24-4c61-933e-dc969e5e0e70', '/img/weddings/02.jpg', null, 474, 711, 'Weddings photo 2', 1, '[23.96,0.37,12.92,49.26]'::jsonb),
@@ -60,7 +57,7 @@ begin
     ('fe5069b4-c992-48c5-9f9e-bbc61549d34d', 'de79d17d-ef24-4c61-933e-dc969e5e0e70', '/img/weddings/07.jpg', null, 629, 943, 'Weddings photo 7', 6, '[75,0,25,100]'::jsonb);
 
   insert into public.sections (id, type, position, visible, content)
-  values ('b6864db8-3684-4ddd-b974-087af84b08c6', 'gallery', 5, true, '{"title":"Events","note":"Stages, parties & celebrations","effect":"flash","exposure":"f/2.0  1/125  ISO 1600","layout":"original","ratio":0.4125}'::jsonb);
+  values ('b6864db8-3684-4ddd-b974-087af84b08c6', 'gallery', 4, true, '{"title":"Events","note":"Stages, parties & celebrations","effect":"flash","exposure":"f/2.0  1/125  ISO 1600","layout":"original","ratio":0.4125}'::jsonb);
   insert into public.photos (id, section_id, url, storage_path, width, height, alt, position, box) values
     ('cab3877d-a5cf-4aec-b71e-a55262034aa3', 'b6864db8-3684-4ddd-b974-087af84b08c6', '/img/events/01.jpg', null, 888, 592, 'Events photo 1', 0, '[0,0,30.56,49.33]'::jsonb),
     ('7c8f9ad9-e752-4a47-8803-fa1ee4cd0a3e', 'b6864db8-3684-4ddd-b974-087af84b08c6', '/img/events/02.jpg', null, 1066, 711, 'Events photo 2', 1, '[0,49.33,30.56,50.51]'::jsonb),
@@ -70,7 +67,7 @@ begin
     ('c0b7568f-5f7e-43e1-843a-671fd9179de5', 'b6864db8-3684-4ddd-b974-087af84b08c6', '/img/events/06.jpg', null, 819, 1229, 'Events photo 6', 5, '[72.5,0,27.5,100]'::jsonb);
 
   insert into public.sections (id, type, position, visible, content)
-  values ('e6a8ec76-06de-4d53-b8df-d48178c17a16', 'gallery', 6, true, '{"title":"Food Photography","note":"Plates that sell themselves","effect":"serve","exposure":"f/4.0  1/60  ISO 200","layout":"original","ratio":0.4389}'::jsonb);
+  values ('e6a8ec76-06de-4d53-b8df-d48178c17a16', 'gallery', 5, true, '{"title":"Food Photography","note":"Plates that sell themselves","effect":"serve","exposure":"f/4.0  1/60  ISO 200","layout":"original","ratio":0.4389}'::jsonb);
   insert into public.photos (id, section_id, url, storage_path, width, height, alt, position, box) values
     ('caab70a6-800f-4292-8a71-907807a2d737', 'e6a8ec76-06de-4d53-b8df-d48178c17a16', '/img/food/01.jpg', null, 820, 820, 'Food Photography photo 1', 0, '[0,0.79,29.38,66.93]'::jsonb),
     ('f14d4d91-2504-4326-85c2-00b928edd0ef', 'e6a8ec76-06de-4d53-b8df-d48178c17a16', '/img/food/02.jpg', null, 832, 1248, 'Food Photography photo 2', 1, '[29.31,0,15.97,50.32]'::jsonb),
@@ -79,9 +76,9 @@ begin
     ('143d2c0e-7be6-4f78-af62-1890c232fe29', 'e6a8ec76-06de-4d53-b8df-d48178c17a16', '/img/food/05.jpg', null, 648, 810, 'Food Photography photo 5', 4, '[74.38,0.79,25.62,72.15]'::jsonb);
 
   insert into public.sections (id, type, position, visible, content)
-  values ('634f4de5-11ad-4da4-b794-81494511450f', 'testimonials', 7, true, '{"title":"Client Testimonials","hint":"Go on, drag them around ↻","items":[{"name":"Monica Gallardo","stars":5,"quote":"Sobrang galing!! I''m so glad I decided to get you as my photographer! you''re so talented and professional!! ILL RECO U TO MY FRIENDS!"},{"name":"Jan Zadie","stars":5,"quote":"Max really was amazing! He was very accommodating from the start til the photoshoot date. The theme our EBs chose wasn''t something usual but he accommodated us like a professional. Talagang you get your money''s worth! Highly recommend his service!"},{"name":"Christia Felice Espiritu","stars":5,"quote":"Thank you so much rin po, ang galing niyo po kumuha, ang ganda ng shots!"},{"name":"Arlan Obligar","stars":5,"quote":"The photos turned out so beautiful!! Actually, almost 100 photographers applied, and we chose you because you have a great portfolio!"}]}'::jsonb);
+  values ('634f4de5-11ad-4da4-b794-81494511450f', 'testimonials', 6, true, '{"title":"Client Testimonials","hint":"Go on, drag them around ↻","items":[{"name":"Monica Gallardo","stars":5,"quote":"Sobrang galing!! I''m so glad I decided to get you as my photographer! you''re so talented and professional!! ILL RECO U TO MY FRIENDS!"},{"name":"Jan Zadie","stars":5,"quote":"Max really was amazing! He was very accommodating from the start til the photoshoot date. The theme our EBs chose wasn''t something usual but he accommodated us like a professional. Talagang you get your money''s worth! Highly recommend his service!"},{"name":"Christia Felice Espiritu","stars":5,"quote":"Thank you so much rin po, ang galing niyo po kumuha, ang ganda ng shots!"},{"name":"Arlan Obligar","stars":5,"quote":"The photos turned out so beautiful!! Actually, almost 100 photographers applied, and we chose you because you have a great portfolio!"}]}'::jsonb);
 end
 $seed$;
 
--- check: expect 8 sections and 36 photos
+-- check: expect 7 sections and 36 photos
 select (select count(*) from public.sections) as sections, (select count(*) from public.photos) as photos;
