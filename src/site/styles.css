@@ -55,9 +55,6 @@ body::after {
 .loader-mask { position: absolute; inset: 0; width: 100%; height: 100%; }
 .loader-inner { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 2rem; }
 .loader-ap { width: clamp(84px, 12vw, 140px); aspect-ratio: 1; }
-.loader-count { display: flex; flex-direction: column; align-items: center; gap: .25rem; }
-.lc-num { font-family: var(--cond); font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
-.lc-lbl { font-size: .7rem; letter-spacing: .4em; text-transform: uppercase; color: var(--muted); }
 .flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 101; }
 
 /* ---------------- HUD ---------------- */

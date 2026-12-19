@@ -269,18 +269,10 @@ function heroChrome() {
 }
 
 /* ============================================================ preload == */
-const shown = { v: 0 };
-const setCount = () => ($(".lc-num").textContent = String(Math.round(shown.v)).padStart(3, "0"));
 function preloadImages(srcs: string[]) {
-  let done = 0;
-  const bump = () => {
-    done++;
-    // data is the first 20%, pictures the rest
-    gsap.to(shown, { v: 20 + (done / srcs.length) * 80, duration: .5, ease: "power2.out", overwrite: true, onUpdate: setCount });
-  };
   return Promise.all(srcs.map((s) => new Promise<void>((res) => {
     const im = new Image();
-    im.onload = im.onerror = () => { bump(); res(); };
+    im.onload = im.onerror = () => res();
     im.src = s;
   })));
 }
@@ -303,14 +295,12 @@ function drawIris() {
 async function boot() {
   const minTime = new Promise((r) => setTimeout(r, reduced ? 0 : 1500));
   const { content } = await loadContent();
-  gsap.to(shown, { v: 20, duration: .4, onUpdate: setCount });
   render(content);
   wrapHeroLetters();
   const first = [...content.site.hero.photos.slice(0, HERO_SLOTS.length).map((p) => p.url)];
   const about = content.sections.find((s) => s.type === "about")?.content as AboutContent | undefined;
   if (about?.photo) first.push(about.photo.url);
   await Promise.all([preloadImages(first), minTime, document.fonts ? document.fonts.ready : null]);
-  await new Promise<void>((r) => gsap.to(shown, { v: 100, duration: .35, onUpdate: setCount, onComplete: r }));
 
   loaderSpin.kill();
   if (reduced) {
@@ -340,8 +330,7 @@ function intro() {
   gsap.set(".scroll-hint", { opacity: 0 });
 
   const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-  tl.to(".loader-count", { y: -24, opacity: 0, duration: .5, ease: "power2.in" })
-    .to(".loader-ap .ap-spin", { rotation: "+=180", duration: .7, ease: "power3.in" }, "<")
+  tl.to(".loader-ap .ap-spin", { rotation: "+=180", duration: .7, ease: "power3.in" })
     .to(".loader-ap", { scale: 0, duration: .55, ease: "back.in(2)" }, "-=.45")
     // the shutter fires
     .to(".flash", { opacity: .85, duration: .06, ease: "none" })
