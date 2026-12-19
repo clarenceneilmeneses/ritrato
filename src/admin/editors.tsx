@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import * as api from "./api";
+import { Icon } from "./icons";
 import { Area, CollagePreview, DropZone, Field, IconBtn, ListEditor, SaveBar, Text, move, pickFile, toast } from "./ui";
 import { EFFECTS } from "../shared/types";
 import type {
@@ -242,9 +243,9 @@ export function TestimonialsEditor(p: SectionEditorProps) {
       {items.map((t, i) => (
         <Card key={i} title={t.name || `Testimonial ${i + 1}`} aside={
           <div className="row-tools">
-            <IconBtn label="Move up" disabled={i === 0} onClick={() => setItems(move(items, i, -1))}>↑</IconBtn>
-            <IconBtn label="Move down" disabled={i === items.length - 1} onClick={() => setItems(move(items, i, 1))}>↓</IconBtn>
-            <IconBtn label="Remove" tone="danger" onClick={() => setItems(items.filter((_, k) => k !== i))}>✕</IconBtn>
+            <IconBtn label="Move up" disabled={i === 0} onClick={() => setItems(move(items, i, -1))}><Icon name="up" size={16} /></IconBtn>
+            <IconBtn label="Move down" disabled={i === items.length - 1} onClick={() => setItems(move(items, i, 1))}><Icon name="down" size={16} /></IconBtn>
+            <IconBtn label="Remove" tone="danger" onClick={() => setItems(items.filter((_, k) => k !== i))}><Icon name="x" size={16} /></IconBtn>
           </div>
         }>
           <div className="grid2">
@@ -363,10 +364,10 @@ export function GalleryEditor(p: SectionEditorProps) {
             >
               <div className="photo-img"><img src={ph.url} alt={ph.alt} loading="lazy" /><span className="photo-n">{i + 1}</span></div>
               <div className="photo-tools">
-                <IconBtn label="Move left" disabled={i === 0 || !!busy} onClick={() => reorder(move(order, i, -1))}>←</IconBtn>
-                <IconBtn label="Move right" disabled={i === order.length - 1 || !!busy} onClick={() => reorder(move(order, i, 1))}>→</IconBtn>
-                <IconBtn label="Replace photo" disabled={!!busy} onClick={() => replace(ph)}>⟳</IconBtn>
-                <IconBtn label="Delete photo" tone="danger" disabled={!!busy} onClick={() => remove(ph)}>✕</IconBtn>
+                <IconBtn label="Move left" disabled={i === 0 || !!busy} onClick={() => reorder(move(order, i, -1))}><Icon name="left" size={16} /></IconBtn>
+                <IconBtn label="Move right" disabled={i === order.length - 1 || !!busy} onClick={() => reorder(move(order, i, 1))}><Icon name="right" size={16} /></IconBtn>
+                <IconBtn label="Replace photo" disabled={!!busy} onClick={() => replace(ph)}><Icon name="replace" size={16} /></IconBtn>
+                <IconBtn label="Delete photo" tone="danger" disabled={!!busy} onClick={() => remove(ph)}><Icon name="x" size={16} /></IconBtn>
               </div>
               <input className="input alt" defaultValue={ph.alt} placeholder="Describe the photo (for Google & screen readers)"
                 onBlur={(e) => saveAlt(ph, e.target.value)} />

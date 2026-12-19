@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Icon } from "./icons";
 import { collageLayout } from "../shared/layout";
 import type { GalleryContent, Photo } from "../shared/types";
 
@@ -57,9 +58,9 @@ export function ListEditor({ items, onChange, addLabel, multiline, placeholder }
             ? <textarea className="input" rows={2} value={it} placeholder={placeholder} onChange={(e) => set(i, e.target.value)} />
             : <input className="input" value={it} placeholder={placeholder} onChange={(e) => set(i, e.target.value)} />}
           <div className="row-tools">
-            <IconBtn label="Move up" disabled={i === 0} onClick={() => onChange(move(items, i, -1))}>↑</IconBtn>
-            <IconBtn label="Move down" disabled={i === items.length - 1} onClick={() => onChange(move(items, i, 1))}>↓</IconBtn>
-            <IconBtn label="Remove" tone="danger" onClick={() => onChange(items.filter((_, k) => k !== i))}>✕</IconBtn>
+            <IconBtn label="Move up" disabled={i === 0} onClick={() => onChange(move(items, i, -1))}><Icon name="up" size={16} /></IconBtn>
+            <IconBtn label="Move down" disabled={i === items.length - 1} onClick={() => onChange(move(items, i, 1))}><Icon name="down" size={16} /></IconBtn>
+            <IconBtn label="Remove" tone="danger" onClick={() => onChange(items.filter((_, k) => k !== i))}><Icon name="x" size={16} /></IconBtn>
           </div>
         </div>
       ))}
@@ -119,7 +120,7 @@ export function DropZone({ onFiles, multiple = true, busy, children }: {
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") input.current?.click(); }}
     >
       <input ref={input} type="file" accept="image/*" multiple={multiple} hidden onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
-      {busy ? <span className="spinner" /> : <span className="drop-icon">＋</span>}
+      {busy ? <span className="spinner" /> : <span className="drop-icon"><Icon name="upload" size={20} /></span>}
       <span>{busy || children || (multiple ? "Drop photos here, or click to choose" : "Drop a photo here, or click to choose")}</span>
     </div>
   );
