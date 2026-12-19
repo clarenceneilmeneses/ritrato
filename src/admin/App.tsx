@@ -167,7 +167,7 @@ function Dashboard({ session }: { session: Session }) {
     try { setData(await api.fetchAll()); } catch (e) { toast.error(e); }
   }, []);
   useEffect(() => { reload(); }, [reload]);
-  useEffect(() => { history.replaceState(null, "", `#${view}`); }, [view]);
+  useEffect(() => { history.replaceState(null, "", `#${view}`); window.scrollTo(0, 0); }, [view]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => { if (dirty.current) e.preventDefault(); };
     addEventListener("beforeunload", warn);

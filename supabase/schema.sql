@@ -116,6 +116,11 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('media', 'media', true, 15728640, array['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
 on conflict (id) do update set public = true;
 
+-- Storage needs SELECT to find a file before it can delete or overwrite it;
+-- without this, removes "succeed" but delete nothing.
+drop policy if exists media_admin_select on storage.objects;
+create policy media_admin_select on storage.objects for select to authenticated
+  using (bucket_id = 'media' and public.is_admin());
 drop policy if exists media_admin_insert on storage.objects;
 create policy media_admin_insert on storage.objects for insert to authenticated
   with check (bucket_id = 'media' and public.is_admin());

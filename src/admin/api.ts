@@ -93,7 +93,11 @@ export async function deletePhoto(photo: Photo) {
 export async function removeFiles(paths: string[]) {
   if (!paths.length) return;
   const res = await sb().storage.from(MEDIA_BUCKET).remove(paths);
-  if (res.error) console.warn("could not remove files", paths, res.error.message);
+  // Storage reports success even when a policy stops the delete, so count what really went
+  const gone = res.data?.length ?? 0;
+  if (res.error || gone < paths.length) {
+    console.warn("[admin] some files were not removed from storage", paths, res.error?.message);
+  }
 }
 
 /* ------------------------------------------------------------- uploads ---- */
