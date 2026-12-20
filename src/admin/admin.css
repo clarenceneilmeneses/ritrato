@@ -125,8 +125,15 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .subtab.active { background: var(--soft); color: var(--ink); font-weight: 500; }
 .subtab.off { opacity: .6; }
 .subtab.off.active { opacity: 1; }
-.subtab.add { padding: 6px 10px; color: var(--text); }
-.subtab.add.active { color: var(--ink); }
+/* drag a tab to move the section: lifts while held, the rest make room */
+.subtab[data-sid] { touch-action: pan-x; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.subtabs.is-dragging, .subtabs.is-dragging .subtab { cursor: grabbing; }
+.subtabs.is-dragging .subtab:not(.dragging):hover { background: none; color: var(--muted); }
+.subtab.dragging { background: var(--soft); color: var(--ink); outline: 1px solid var(--control); box-shadow: var(--d1); transform: scale(1.05); transition: transform .12s; z-index: 1; }
+/* + New section: dashed so it reads as "add", not as one of the sections */
+.subtab.add { margin-left: 4px; padding: 6px 12px 6px 9px; color: var(--ink); font-weight: 500; outline: 1px dashed var(--control); outline-offset: -1px; }
+.subtab.add:hover, .subtab.add.active { color: var(--ink); outline-color: var(--ink); }
+.add-short { display: none; }
 .add-pop { left: 0; right: auto; top: calc(100% + 6px); width: 260px; }
 .menu-item.tall { align-items: center; }
 .menu-item.tall strong { display: block; font-weight: 500; }
@@ -187,6 +194,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   /* the + stays in reach at the right end while the names scroll under it */
   .subtab.add { position: sticky; right: 0; background: var(--card); box-shadow: -10px 0 10px var(--card); }
   .subtab.add:hover, .subtab.add.active { background: var(--soft); }
+  .add-long { display: none; }
+  .add-short { display: inline; }
   .pill-btn.worded span { display: none; }
   .pill-btn.worded { padding: 0 9px; }
   .scroll { padding-bottom: var(--nav-space); }
@@ -203,26 +212,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   .topbar { position: static; padding: 8px 24px 10px; background: var(--card); }
   .subtabs { flex-wrap: wrap; overflow: visible; border-radius: 22px; }
   .topbar-row { display: flex; align-items: center; gap: 12px; }
-.subtabs-row { position: relative; display: flex; padding-top: 10px; }
-.subtabs { display: flex; gap: 2px; max-width: 100%; padding: 4px; overflow-x: auto; border-radius: 99px; border: 1px solid var(--border); background: var(--card); box-shadow: var(--d1); scrollbar-width: none; }
-.subtabs::-webkit-scrollbar { display: none; }
-.subtab { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 6px 14px; border: 0; border-radius: 99px; background: none; color: var(--muted); font-size: 13px; white-space: nowrap; transition: background .15s, color .15s; }
-.subtab:hover { background: var(--soft); color: var(--text); }
-.subtab.active { background: var(--soft); color: var(--ink); font-weight: 500; }
-.subtab.off { opacity: .6; }
-.subtab.off.active { opacity: 1; }
-.subtab.add { padding: 6px 10px; color: var(--text); }
-.subtab.add.active { color: var(--ink); }
-.add-pop { left: 0; right: auto; top: calc(100% + 6px); width: 260px; }
-.menu-item.tall { align-items: center; }
-.menu-item.tall strong { display: block; font-weight: 500; }
-.menu-item.tall small { display: block; font-size: 11.5px; color: var(--muted); }
-.add-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .8rem; }
-.add-choice { display: grid; gap: 4px; justify-items: start; padding: 1.1rem; border-radius: 16px; border: 1px dashed var(--control); background: var(--card); color: var(--text); text-align: left; transition: background .15s, border-color .15s; }
-.add-choice:hover { background: var(--soft); border-color: var(--ink); }
-.add-choice .ico { color: var(--ink); margin-bottom: 6px; }
-.add-choice small { color: var(--muted); font-size: 12px; }
-.crumbs { display: flex; }
+  .crumbs { display: flex; }
   .account .avatar { width: 40px; height: 40px; }
   .scroll { overflow-y: auto; }
 }

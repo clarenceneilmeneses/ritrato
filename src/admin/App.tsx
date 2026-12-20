@@ -193,6 +193,13 @@ function Dashboard({ session }: { session: Session }) {
   const dirty = useRef(false);
   const setDirty = useCallback((d: boolean) => { dirty.current = d; }, []);
   const closeAdd = useCallback(() => setAdding(false), []);
+  // dragging a section tab to a new place in the strip (= on the page)
+  const [dragId, setDragId] = useState<string | null>(null);
+  const drag = useRef<{ id: string; x: number; y: number; touch: boolean; started: boolean; timer: number; before: string } | null>(null);
+  const swallowClick = useRef(false);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const latest = useRef(data);
+  latest.current = data;
   useDismiss(adding, closeAdd, addRef);
 
   const reload = useCallback(async () => {
@@ -217,6 +224,78 @@ function Dashboard({ session }: { session: Session }) {
     addEventListener("keydown", esc);
     return () => { document.body.style.overflow = ""; removeEventListener("keydown", esc); };
   }, [drawer]);
+  // the drag itself: window listeners so it keeps going when the pointer leaves the tab
+  useEffect(() => {
+    const ids = (list: Section[]) => list.map((s) => s.id).join();
+    const end = (save: boolean) => {
+      const d = drag.current;
+      drag.current = null;
+      if (!d) return;
+      clearTimeout(d.timer);
+      if (!d.started) return;
+      setDragId(null);
+      swallowClick.current = true;
+      setTimeout(() => { swallowClick.current = false; }, 0);
+      const cur = latest.current;
+      if (!cur || ids(cur.sections) === d.before) return;
+      if (!save) { reload(); return; }
+      api.savePositions("sections", cur.sections.map((s) => s.id))
+        .then(() => { toast.ok("Section order saved."); return reload(); })
+        .catch((e) => { toast.error(e); reload(); });
+    };
+    const move = (e: PointerEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      if (!d.started) {
+        const dist = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+        // a finger that moves before the hold is up is scrolling the strip, not dragging
+        if (d.touch) { if (dist > 8) end(false); return; }
+        if (dist < 6) return;
+        d.started = true;
+        setDragId(d.id);
+        setAdding(false);
+      }
+      const tabs = [...(tabsRef.current?.querySelectorAll<HTMLElement>("[data-sid]") ?? [])];
+      const over = tabs.find((t) => {
+        const r = t.getBoundingClientRect();
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6;
+      });
+      if (!over || over.dataset.sid === d.id) return;
+      const r = over.getBoundingClientRect();
+      const mine = tabs.find((t) => t.dataset.sid === d.id)?.getBoundingClientRect();
+      setData((cur) => {
+        if (!cur) return cur;
+        const list = [...cur.sections];
+        const from = list.findIndex((s) => s.id === d.id);
+        const to = list.findIndex((s) => s.id === over.dataset.sid);
+        if (from < 0 || to < 0) return cur;
+        // swap only once the pointer is past the middle of the neighbour, so tabs of
+        // different widths don't flip back and forth
+        const sameRow = !mine || Math.abs(r.top - mine.top) < 4;
+        if (sameRow && (to > from ? e.clientX < r.left + r.width / 2 : e.clientX > r.left + r.width / 2)) return cur;
+        const [moved] = list.splice(from, 1);
+        list.splice(to, 0, moved);
+        return { ...cur, sections: list };
+      });
+    };
+    const up = () => end(true);
+    const cancel = () => end(false);
+    // while a finger drags a tab, the page must not scroll under it
+    const noScroll = (e: TouchEvent) => { if (drag.current?.started) e.preventDefault(); };
+    const noMenu = (e: Event) => { if (drag.current?.touch) e.preventDefault(); };
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", cancel);
+    addEventListener("touchmove", noScroll, { passive: false });
+    addEventListener("contextmenu", noMenu);
+    return () => {
+      removeEventListener("pointermove", move);
+      removeEventListener("pointerup", up);
+      removeEventListener("pointercancel", cancel);
+      removeEventListener("touchmove", noScroll);
+      removeEventListener("contextmenu", noMenu);
+    };
+  }, [reload]);
   // keep the open section's tab in view in the strip (it scrolls sideways on a phone)
   useEffect(() => {
     document.querySelector(".subtabs .subtab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -252,7 +331,7 @@ function Dashboard({ session }: { session: Session }) {
       await reload();
       dirty.current = false;
       setView(`s:${s.id}`);
-      toast.ok(`${TYPE_LABEL[type]} added at the bottom of the page. Move it with the arrows up top.`);
+      toast.ok(`${TYPE_LABEL[type]} added at the bottom of the page. Drag its tab to move it.`);
     } catch (e) { toast.error(e); }
   };
   const moveSection = async (i: number, dir: number) => {
@@ -309,6 +388,21 @@ function Dashboard({ session }: { session: Session }) {
   const crumbs = current ? ["Page sections", sectionName(current)] : [navItem?.label ?? ""];
 
   // move / hide / delete for the open section: page actions live in the top bar
+  /** Mouse: drag once it moves. Finger: hold the tab a moment first, so a swipe still scrolls the strip. */
+  const startTabDrag = (e: React.PointerEvent<HTMLButtonElement>, id: string) => {
+    if (e.button !== 0 || sections.length < 2) return;
+    const touch = e.pointerType !== "mouse";
+    const d = { id, x: e.clientX, y: e.clientY, touch, started: false, timer: 0, before: sections.map((s) => s.id).join() };
+    drag.current = d;
+    if (touch) d.timer = window.setTimeout(() => {
+      if (drag.current !== d) return;
+      d.started = true;
+      setDragId(id);
+      setAdding(false);
+      navigator.vibrate?.(15);
+    }, 350);
+  };
+
   const sectionTools = current && (
     <div className="top-pill">
       <button type="button" className="pill-btn" title="Move up the page" aria-label="Move up the page" disabled={currentIndex === 0} onClick={() => moveSection(currentIndex, -1)}><Icon name="up" /></button>
@@ -375,15 +469,18 @@ function Dashboard({ session }: { session: Session }) {
             {/* the page's sections as tabs, top to bottom, with + at the end */}
             {inSections && (
               <div className="subtabs-row" ref={addRef}>
-                <div className="subtabs">
+                <div className={`subtabs ${dragId ? "is-dragging" : ""}`} ref={tabsRef}>
                   {sections.map((s) => (
-                    <button key={s.id} type="button" className={`subtab ${view === `s:${s.id}` ? "active" : ""} ${s.visible ? "" : "off"}`}
-                      onClick={() => go(`s:${s.id}`)} title={s.visible ? undefined : "Hidden from the site"}>
+                    <button key={s.id} type="button" data-sid={s.id}
+                      className={`subtab ${view === `s:${s.id}` ? "active" : ""} ${s.visible ? "" : "off"} ${dragId === s.id ? "dragging" : ""}`}
+                      onPointerDown={(e) => startTabDrag(e, s.id)}
+                      onClick={() => { if (!swallowClick.current) go(`s:${s.id}`); }}
+                      title={s.visible ? "Drag to move it on the page" : "Hidden from the site · drag to move it on the page"}>
                       {!s.visible && <Icon name="eyeOff" size={13} />}{sectionName(s)}
                     </button>
                   ))}
-                  <button type="button" className={`subtab add ${adding ? "active" : ""}`} onClick={() => setAdding(!adding)} aria-expanded={adding} aria-label="Add a section" title="Add a section">
-                    <Icon name="plus" size={16} />
+                  <button type="button" className={`subtab add ${adding ? "active" : ""}`} onClick={() => setAdding(!adding)} aria-expanded={adding} title="Add a new section to the page">
+                    <Icon name="plus" size={16} /><span className="add-long">New section</span><span className="add-short">New</span>
                   </button>
                 </div>
                 {adding && (
