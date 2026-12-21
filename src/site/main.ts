@@ -362,31 +362,21 @@ function intro() {
   const ap = $(".hero-logo .lg-ap");
   const photos = $$(".hp-in");
 
-  // the loading lens never leaves: it flies to its place in the logo and becomes the "o".
-  // Same drawing in both, so it only has to match in place, size and angle (it repeats every 60°).
-  const o = ap.getBoundingClientRect(), l = $(".loader-ap").getBoundingClientRect();
-  const land = {
-    x: o.left + o.width / 2 - (l.left + l.width / 2), y: o.top + o.height / 2 - (l.top + l.height / 2),
-    scale: o.width / ($(".loader-ap").offsetWidth * (174.8 / 176)),
-  };
-  const spun = +gsap.getProperty(".loader-ap .ap-spin", "rotation");
-  const upright = Math.ceil((spun + 200) / 60) * 60;
-
   if (lite) gsap.set(".hero-center", { opacity: 0, scale: 1.12 });
   else gsap.set(".hero-center", { filter: "blur(18px)" });
   gsap.set(letters, { y: 140, opacity: 0 });
   gsap.set(nimax, { opacity: 0, x: -20 });
-  gsap.set(ap, { opacity: 0 });
+  gsap.set(ap, { scale: 0, rotation: -240, svgOrigin: AP_ORIGIN });
   gsap.set(".hero-sub", { letterSpacing: ".9em", opacity: 0 });
   gsap.set(photos, { scale: .3, opacity: 0, rotation: () => gsap.utils.random(-14, 14) });
   gsap.set(".scroll-hint", { opacity: 0 });
 
   const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-  tl.to(".loader-ap .ap-spin", { rotation: upright, duration: 1.5, ease: "power2.inOut" }, 0)
-    .to(".loader-ap", { ...land, duration: 1.4, ease: "expo.inOut" }, .1)
-    // the shutter fires, softly enough that the white lens stays visible through it
-    .to(".flash", { opacity: .3, duration: .06, ease: "none" }, .55)
-    .to(".flash", { opacity: 0, duration: .9, ease: "power2.out" }, ">")
+  tl.to(".loader-ap .ap-spin", { rotation: "+=180", duration: .7, ease: "power3.in" })
+    .to(".loader-ap", { scale: 0, duration: .55, ease: "back.in(2)" }, "-=.45")
+    // the shutter fires
+    .to(".flash", { opacity: .85, duration: .06, ease: "none" })
+    .to(".flash", { opacity: 0, duration: .9, ease: "power2.out" })
     .add(lite
       // a plain fade: the loader is a full-screen layer, so this costs the GPU nothing
       ? gsap.to(".loader-mask", { opacity: 0, duration: 1, ease: "power2.inOut" })
@@ -395,13 +385,13 @@ function intro() {
     // the lens racks into focus
     .to(".hero-center", lite ? { opacity: 1, scale: 1, duration: 1.6, ease: "power3.out" } : { filter: "blur(0px)", duration: 1.8, ease: "power3.out" }, "<.35")
     .to(letters, { y: 0, opacity: 1, duration: 1.3, stagger: .07 }, "<")
-    .to(nimax, { opacity: 1, x: 0, duration: .8, stagger: .05 }, "<.65")
+    .to(ap, { scale: 1, rotation: 0, duration: 1.6, ease: "elastic.out(1, .55)" }, "<.35")
+    .to(nimax, { opacity: 1, x: 0, duration: .8, stagger: .05 }, "<.3")
     .to(".hero-sub", { letterSpacing: ".14em", opacity: 1, duration: 1.6 }, "<-.2")
     .to(photos, { scale: 1, opacity: 1, rotation: () => gsap.utils.random(-5, 5), duration: 1.6, stagger: { each: .06, from: "random" } }, "<-.6")
     .to(".hud", { opacity: 1, duration: 1 }, "<.4")
     .to(".scroll-hint", { opacity: 1, duration: 1 }, "<.3")
     .add(() => {
-      gsap.set(ap, { opacity: 1 });
       $(".loader").remove();
       gsap.set(".hero-center", { clearProps: "filter,opacity,scale" });
       if (lenis) lenis.start();
