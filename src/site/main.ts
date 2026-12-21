@@ -404,7 +404,8 @@ function initScroll() {
     const undo: (() => void)[] = [];
     if (motion) {
       heroTunnel();
-      heroLens();
+      const stop = heroLens();
+      if (stop) undo.push(stop);
       $$(".about").forEach(aboutIn);
       CHAPTERS.forEach((ch) => (sideways ? undo.push(chapterStrip(ch)) : desktop && ch.fits ? chapterPinned(ch) : chapterReveal(ch)));
       $$(".kind").forEach((k) => kindIn(k, desktop));
@@ -437,11 +438,14 @@ function heroMouse() {
   });
 }
 
+/** The logo and the lens cut out of it must settle together, or the lens lands on a logo still moving. */
+const HERO_SCRUB = .45;
+
 /* scrolling the hero flies the camera through the photos */
 function heroTunnel() {
   const tl = gsap.timeline({
     defaults: { duration: 1 }, // fill the whole hold: GSAP's own default is half of it, which left a black gap
-    scrollTrigger: { trigger: ".hero", start: "top top", end: `+=${LENS_IN * 100}%`, pin: true, scrub: lite ? .5 : 1, anticipatePin: 1 },
+    scrollTrigger: { trigger: ".hero", start: "top top", end: `+=${LENS_IN * 100}%`, pin: true, scrub: HERO_SCRUB, anticipatePin: 1 },
   });
   tl.to(".hero-logo", { scale: .55, opacity: 0, ...(lite ? {} : { filter: "blur(10px)" }), ease: "power2.in", duration: .8 }, 0)
     .to(".hero-sub", { letterSpacing: "1.2em", opacity: 0, ease: "power2.in", duration: .7 }, 0)
@@ -460,6 +464,9 @@ function heroTunnel() {
    close over the screen like a shutter, then open on the first section, centred
    on Max's face. Drawn on one screen-sized canvas: scaling the logo itself that
    far would need a layer dozens of screens wide, which phones can't hold. */
+/** The logo's own aperture, as fractions of its radius: the hexagon in the middle and the gap between
+ *  blades. The drawn lens starts from exactly these, so nobody sees it take over from the logo. */
+const AP_HOLE = .411, AP_GAP = .121;
 const LENS_IN = .8, LENS_OUT = .8; // screens of scrolling: closing, opening
 const BLADE_PHOTOS = false; // true: the white blades develop into his photos as they grow
 let lens: ScrollTrigger | null = null;
@@ -481,7 +488,7 @@ function heroLens() {
 
   let W = 0, H = 0, from = { x: 0, y: 0, r: 0 }, to = { x: 0, y: 0, r: 0 };
   const measure = () => {
-    const dpr = Math.min(devicePixelRatio || 1, lite ? 1.5 : 2);
+    const dpr = Math.min(devicePixelRatio || 1, 3); // as sharp as the logo it stands in for
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cv.style.height = H + "px";
@@ -494,9 +501,12 @@ function heroLens() {
     }
     to.r = Math.hypot(Math.max(to.x, W - to.x), Math.max(to.y, H - to.y)) * 1.03; // reaches the farthest corner
   };
+  // the logo leans a little towards the mouse, so the lens has to lean with it
+  const centre = $(".hero-center");
+  const lean = () => ({ x: +gsap.getProperty(centre, "x"), y: +gsap.getProperty(centre, "y") });
   const measureLogo = () => {
-    const b = ap.getBoundingClientRect();
-    from = { x: b.left + b.width / 2, y: b.top + b.height / 2, r: Math.min(b.width, b.height) / 2 };
+    const b = ap.getBoundingClientRect(), l = lean();
+    from = { x: b.left + b.width / 2 - l.x, y: b.top + b.height / 2 - l.y, r: Math.min(b.width, b.height) / 2 };
   };
 
   const between = (p: number, a: number, b: number) => gsap.utils.clamp(0, 1, (p - a) / (b - a));
@@ -514,13 +524,15 @@ function heroLens() {
 
     const z = zoomEase(between(p, 0, SHUT - .05));
     const R = from.r * Math.pow(to.r / from.r, z);
-    const x = from.x + (to.x - from.x) * z, y = from.y + (to.y - from.y) * z;
+    const l = lean(), fx = from.x + l.x, fy = from.y + l.y;
+    const x = fx + (to.x - fx) * z, y = fy + (to.y - fy) * z;
     // the opening: as in the logo, closing down, then past the corners of the screen
     const hole = p < SHUT
-      ? R * .3 * (1 - between(p, SHUT * .35, SHUT - .05))
+      ? R * AP_HOLE * (1 - between(p, SHUT * .35, SHUT - .05))
       : to.r * 1.2 * openEase(between(p, SHUT, .99));
     const turn = p * 3.4;
     const dev = BLADE_PHOTOS ? between(p, .05, SHUT * .6) : 0; // white blades develop into photos
+    const gap = R * AP_GAP * (1 - z) + 8 * z; // slims down as it grows, to a fine line at full screen
     const STEP = Math.PI / 3, far = R * 3;
 
     g.save();
@@ -554,8 +566,9 @@ function heroLens() {
         g.fillRect(x - R, y - R, R * 2, R * 2);
       }
       g.restore();
-      g.lineWidth = Math.min(8, Math.max(2, R * .05));
-      g.strokeStyle = "#060606";
+      // cut the gap out rather than painting it, so what is behind shows through as in the logo
+      g.globalCompositeOperation = "destination-out";
+      g.lineWidth = gap;
       g.stroke();
       g.restore();
     }
@@ -568,11 +581,19 @@ function heroLens() {
     p: 1, ease: "none", onUpdate: () => draw(at.p),
     scrollTrigger: {
       // plain numbers: measured from the hero, it would wait for the hero's own pin to end
-      start: 0, end: () => innerHeight * (LENS_IN + LENS_OUT), scrub: .35,
+      start: 0, end: () => innerHeight * (LENS_IN + LENS_OUT), scrub: HERO_SCRUB,
       onRefresh: () => { measure(); draw(at.p); },
     },
   });
   lens = tw.scrollTrigger!;
+  let seen = "";
+  const follow = () => {
+    if (at.p <= 0 || at.p >= SHUT) return;
+    const l = lean(), now = l.x.toFixed(1) + l.y.toFixed(1);
+    if (now !== seen) { seen = now; draw(at.p); }
+  };
+  gsap.ticker.add(follow);
+  return () => gsap.ticker.remove(follow);
 }
 
 function aboutIn(sec: HTMLElement) {
