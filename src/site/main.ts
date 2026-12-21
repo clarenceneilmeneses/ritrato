@@ -273,14 +273,15 @@ document.addEventListener("click", (e) => {
   if (!a) return;
   const id = a.getAttribute("href")!;
   e.preventDefault();
-  scrollToTarget(id === "#top" ? 0 : id);
+  // the scroll hint plays the whole shutter, not just up to the point where it closes
+  scrollToTarget(id === "#top" ? 0 : id === "#sections" && lens ? lens.end : id);
 });
 
 /* ===================================== hero vs. rest of the page == */
 /** The camera frame belongs to the hero; the nav only arrives once you've scrolled past it. */
 function heroChrome() {
   ScrollTrigger.create({
-    trigger: ".hero", start: "top top", end: () => `+=${innerHeight * 0.45}`,
+    trigger: ".hero", start: "top top", end: () => `+=${innerHeight * (reduced ? .45 : (LENS_IN + LENS_OUT) * .92)}`,
     onLeave: () => document.body.classList.add("past-hero"),
     onEnterBack: () => document.body.classList.remove("past-hero"),
   });
@@ -389,6 +390,7 @@ function initScroll() {
     const { desktop, motion } = ctx.conditions as Record<string, boolean>;
     if (motion) {
       heroTunnel();
+      heroLens();
       $$(".about").forEach(aboutIn);
       CHAPTERS.forEach((ch) => (desktop && ch.fits ? chapterPinned(ch) : chapterReveal(ch)));
       $$(".kind").forEach((k) => kindIn(k, desktop));
@@ -419,16 +421,13 @@ function heroMouse() {
   });
 }
 
-/* scrolling the hero flies the camera through the photos, while the next section
-   already rises over it (.hero-overlap), so the screen is never left empty */
+/* scrolling the hero flies the camera through the photos */
 function heroTunnel() {
-  document.body.classList.add("hero-overlap");
   const tl = gsap.timeline({
     defaults: { duration: 1 }, // fill the whole hold: GSAP's own default is half of it, which left a black gap
-    scrollTrigger: { trigger: ".hero", start: "top top", end: "+=60%", pin: true, scrub: lite ? .5 : 1, anticipatePin: 1 },
+    scrollTrigger: { trigger: ".hero", start: "top top", end: `+=${LENS_IN * 100}%`, pin: true, scrub: lite ? .5 : 1, anticipatePin: 1 },
   });
   tl.to(".hero-logo", { scale: .55, opacity: 0, ...(lite ? {} : { filter: "blur(10px)" }), ease: "power2.in", duration: .8 }, 0)
-    .to(".hero-logo .lg-ap", { rotation: 300, svgOrigin: AP_ORIGIN, ease: "none" }, 0)
     .to(".hero-sub", { letterSpacing: "1.2em", opacity: 0, ease: "power2.in", duration: .7 }, 0)
     .to(".scroll-hint", { opacity: 0, duration: .2 }, 0);
   $$(".hp").forEach((el) => {
@@ -441,15 +440,139 @@ function heroTunnel() {
   });
 }
 
+/* The aperture in his logo zooms up, its six blades turn into his photos and
+   close over the screen like a shutter, then open on the first section, centred
+   on Max's face. Drawn on one screen-sized canvas: scaling the logo itself that
+   far would need a layer dozens of screens wide, which phones can't hold. */
+const LENS_IN = .8, LENS_OUT = .8; // screens of scrolling: closing, opening
+let lens: ScrollTrigger | null = null;
+
+function heroLens() {
+  const first = $("#sections").firstElementChild as HTMLElement | null;
+  if (!first) return;
+  const root = document.body, cv = $(".lens") as HTMLCanvasElement, g = cv.getContext("2d")!;
+  const ap = $(".hero-logo .lg-ap"), face = $(".about-photo", first);
+  // upright photos fill a blade best, so they go first
+  const wide = (im: HTMLImageElement) => +(im.naturalWidth > im.naturalHeight);
+  const photos = ($$(".hp img") as HTMLImageElement[]).sort((a, b) => wide(a) - wide(b)).slice(0, 6);
+  root.classList.add("has-lens", "lens-shut");
+
+  // hold the first section still while the shutter opens (galleries already hold themselves)
+  if (!first.classList.contains("chapter")) {
+    ScrollTrigger.create({ trigger: first, start: "top top", end: `+=${LENS_OUT * 100}%`, pin: true, anticipatePin: 1 });
+  }
+
+  let W = 0, H = 0, from = { x: 0, y: 0, r: 0 }, to = { x: 0, y: 0, r: 0 };
+  const measure = () => {
+    const dpr = Math.min(devicePixelRatio || 1, lite ? 1.5 : 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.height = H + "px";
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    to = { x: W / 2, y: H / 2, r: 0 };
+    if (face) {
+      const a = first.getBoundingClientRect(), f = face.getBoundingClientRect();
+      to.x = f.left + f.width / 2;
+      to.y = Math.min(H * .6, f.top - a.top + f.height * .3);
+    }
+    to.r = Math.hypot(Math.max(to.x, W - to.x), Math.max(to.y, H - to.y)) * 1.03; // reaches the farthest corner
+  };
+  const measureLogo = () => {
+    const b = ap.getBoundingClientRect();
+    from = { x: b.left + b.width / 2, y: b.top + b.height / 2, r: Math.min(b.width, b.height) / 2 };
+  };
+
+  const between = (p: number, a: number, b: number) => gsap.utils.clamp(0, 1, (p - a) / (b - a));
+  const zoomEase = gsap.parseEase("power1.inOut"), openEase = gsap.parseEase("power1.in");
+  const SHUT = LENS_IN / (LENS_IN + LENS_OUT);
+  let was = 0;
+
+  const draw = (p: number) => {
+    if (was === 0 && p > 0) measureLogo();
+    was = p;
+    root.classList.toggle("lens-shut", p < SHUT - .02);
+    gsap.set(ap, { opacity: p > 0 ? 0 : 1 });
+    g.clearRect(0, 0, W, H);
+    if (p <= 0 || p >= .995) return;
+
+    const z = zoomEase(between(p, 0, SHUT - .05));
+    const R = from.r * Math.pow(to.r / from.r, z);
+    const x = from.x + (to.x - from.x) * z, y = from.y + (to.y - from.y) * z;
+    // the opening: as in the logo, closing down, then past the corners of the screen
+    const hole = p < SHUT
+      ? R * .3 * (1 - between(p, SHUT * .35, SHUT - .05))
+      : to.r * 1.2 * openEase(between(p, SHUT, .99));
+    const turn = p * 3.4;
+    const dev = between(p, .05, SHUT * .6); // white blades develop into photos
+    const STEP = Math.PI / 3, far = R * 3;
+
+    g.save();
+    g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.clip();
+    for (let i = 0; i < 6; i++) {
+      // each blade runs from one corner of the hexagon to the next, both edges carried on to the rim
+      const a = turn + i * STEP, b = a + STEP;
+      const ax = x + hole * Math.cos(a), ay = y + hole * Math.sin(a);
+      const bx = x + hole * Math.cos(b), by = y + hole * Math.sin(b);
+      const da = a + STEP, db = b + STEP, mid = a + STEP * 1.5;
+      g.save();
+      g.beginPath();
+      g.moveTo(ax, ay); g.lineTo(bx, by);
+      g.lineTo(bx + far * Math.cos(db), by + far * Math.sin(db));
+      g.lineTo(x + far * 2 * Math.cos(mid), y + far * 2 * Math.sin(mid));
+      g.lineTo(ax + far * Math.cos(da), ay + far * Math.sin(da));
+      g.closePath();
+      g.save();
+      g.clip();
+      g.fillStyle = "#fff";
+      g.fillRect(x - R, y - R, R * 2, R * 2);
+      const im = photos.length ? photos[i % photos.length] : null;
+      if (dev > 0 && im?.naturalWidth) {
+        const side = R * 1.4, k = side / Math.min(im.naturalWidth, im.naturalHeight);
+        const w = im.naturalWidth * k, h = im.naturalHeight * k;
+        const cx = ax + R * .5 * Math.cos(mid), cy = ay + R * .5 * Math.sin(mid);
+        g.globalAlpha = dev;
+        g.drawImage(im, cx - w / 2, cy - side / 2 - (h - side) * .2, w, h);
+        g.globalAlpha = dev * .22;
+        g.fillStyle = "#060606";
+        g.fillRect(x - R, y - R, R * 2, R * 2);
+      }
+      g.restore();
+      g.lineWidth = Math.min(8, Math.max(2, R * .05));
+      g.strokeStyle = "#060606";
+      g.stroke();
+      g.restore();
+    }
+    g.restore();
+  };
+
+  measure();
+  const at = { p: 0 };
+  const tw = gsap.to(at, {
+    p: 1, ease: "none", onUpdate: () => draw(at.p),
+    scrollTrigger: {
+      // plain numbers: measured from the hero, it would wait for the hero's own pin to end
+      start: 0, end: () => innerHeight * (LENS_IN + LENS_OUT), scrub: .35,
+      onRefresh: () => { measure(); draw(at.p); },
+    },
+  });
+  lens = tw.scrollTrigger!;
+}
+
 function aboutIn(sec: HTMLElement) {
+  // the first one is uncovered by the shutter: its photo is already there and the text follows
+  const behind = !!lens && !!$("#sections").firstElementChild?.contains(sec);
   const title = new SplitText($(".about-title", sec), { type: "words,chars", mask: "chars" });
-  const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: "top 85%" } });
+  const tl = gsap.timeline({
+    scrollTrigger: behind
+      ? { start: () => innerHeight * (LENS_IN + LENS_OUT * .5) }
+      : { trigger: sec, start: "top 85%" },
+  });
   const photo = $(".about-photo-in", sec);
-  if (photo) {
+  if (photo && !behind) {
     tl.from(photo, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.3, ease: "expo.out" })
       .from($("img", photo), { scale: 1.35, duration: 1.8, ease: "expo.out" }, "<");
   }
-  tl.from(title.chars, { yPercent: 110, rotation: 8, duration: 1, stagger: .035, ease: "expo.out" }, photo ? "<.15" : 0)
+  tl.from(title.chars, { yPercent: 110, rotation: 8, duration: 1, stagger: .035, ease: "expo.out" }, photo && !behind ? "<.15" : 0)
     .from($(".about-line", sec), { scaleX: 0, duration: 1.2, ease: "expo.inOut" }, "<.3")
     .from($$(".about-hi, .about-list li", sec), { y: 30, opacity: 0, duration: .9, stagger: .09, ease: "power3.out" }, "<.4");
   const tag = $(".about-tag", sec);
