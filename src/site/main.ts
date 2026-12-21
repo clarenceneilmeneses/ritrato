@@ -53,6 +53,15 @@ let sideways = false; // the "Gallery style" picked in the admin
 let CONTACT = { email: "", instagram: "", facebook: "", phone: "" };
 const chapterByKey = (k: string) => CHAPTERS.find((c) => c.key === k)!;
 
+/** Photos in /img/works also come in a light copy (1100 px, "-m"), so a page of them stays quick
+ *  and the full one is only fetched for big sharp screens and the viewer. */
+const isWork = (url: string) => /^\/img\/works\/.+\.webp$/.test(url);
+const light = (url: string) => (isWork(url) ? url.replace(/\.webp$/, "-m.webp") : url);
+const srcset = (p: { url: string; w: number; h: number }, sizes: string) =>
+  isWork(p.url)
+    ? ` srcset="${esc(light(p.url))} ${Math.round(p.w * Math.min(1, 1100 / Math.max(p.w, p.h)))}w, ${esc(p.url)} ${p.w}w" sizes="${sizes}"`
+    : "";
+
 /* ============================================================ render == */
 function render(content: Content) {
   const { site, sections } = content;
@@ -137,7 +146,7 @@ function renderGallery(s: Section<GalleryContent>, index: number, id: string) {
     const row = ch.items.map((it, i) => `<a class="tile" href="${esc(it.url)}" data-ch="${s.id}" data-i="${i}"
       style="--ar:${(it.w && it.h ? it.w / it.h : 1.5).toFixed(4)}"
       aria-label="${esc(c.title)} photo ${i + 1} of ${ch.items.length}, open larger">
-      <div class="tile-in"><img src="${esc(it.url)}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"></div></a>`).join("");
+      <div class="tile-in"><img${srcset(it, `min(82vw, ${Math.round((60 * it.w) / it.h)}vh)`)} src="${esc(light(it.url))}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"></div></a>`).join("");
     return `<section class="chapter strip" id="${id}" data-key="${s.id}" data-hud="${esc(c.title)}">
       <h2 class="strip-title">${esc(c.title)}</h2>
       <div class="strip-row">${row}</div>
@@ -148,7 +157,7 @@ function renderGallery(s: Section<GalleryContent>, index: number, id: string) {
     return `<a class="tile${it.w / it.h > 1.2 ? " is-wide" : ""}" href="${esc(it.url)}" data-ch="${s.id}" data-i="${i}"
       style="left:${x}%;top:${y}%;width:${bw}%;height:${bh}%"
       aria-label="${esc(c.title)} photo ${i + 1} of ${ch.items.length}, open larger">
-      <div class="tile-in"><img src="${esc(it.url)}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"></div></a>`;
+      <div class="tile-in"><img${srcset(it, `(max-width: 760px) ${it.w / it.h > 1.2 ? 100 : 50}vw, ${Math.ceil(bw)}vw`)} src="${esc(light(it.url))}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"></div></a>`;
   }).join("");
   return `<section class="chapter${ch.fits ? "" : " is-tall"}" id="${id}" data-key="${s.id}" data-hud="${esc(c.title)}">
     <div class="ch-head">
@@ -217,7 +226,7 @@ function buildHeroPhotos(photos: Pic[]) {
     el.className = "hp";
     el.dataset.depth = String(depth);
     el.style.cssText = `left:${x}vw;top:${y}vh;width:${w * k}vw;height:${w * k * ar}vw`;
-    el.innerHTML = `<div class="hp-in"><img src="${esc(p.url)}" alt=""></div>`;
+    el.innerHTML = `<div class="hp-in"><img src="${esc(light(p.url))}" alt=""></div>`;
     wrap.appendChild(el);
   });
 }
@@ -329,7 +338,7 @@ async function boot() {
   const { content } = await loadContent();
   render(content);
   wrapHeroLetters();
-  const first = [...content.site.hero.photos.slice(0, HERO_SLOTS.length).map((p) => p.url)];
+  const first = [...content.site.hero.photos.slice(0, HERO_SLOTS.length).map((p) => light(p.url))];
   const about = content.sections.find((s) => s.type === "about")?.content as AboutContent | undefined;
   if (about?.photo) first.push(about.photo.url);
   await Promise.all([preloadImages(first), minTime, document.fonts ? document.fonts.ready : null]);

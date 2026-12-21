@@ -174,7 +174,7 @@ body.past-hero .nav { opacity: 1; transform: none; pointer-events: auto; }
 @media (max-width: 760px) {
   .chapter { min-height: 0; padding: 4.5rem 0 2.5rem; }
   .ch-head { flex-direction: column; align-items: flex-start; padding: 0 1rem 1rem; }
-  .collage { width: auto; aspect-ratio: auto; margin: 0 .7rem; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .collage { width: auto; aspect-ratio: auto; margin: 0 .7rem; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 6px; }
   .tile { position: static; padding: 0; width: auto !important; height: auto !important; }
   .tile-in { aspect-ratio: 3 / 4; }
   .tile.is-wide { grid-column: span 2; }

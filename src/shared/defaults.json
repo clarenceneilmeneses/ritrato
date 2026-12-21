@@ -4,24 +4,24 @@
    "subtitle": "Creative Portfolio",
    "photos": [
     {
-     "url": "/img/portraits/09.jpg",
-     "width": 648,
-     "height": 972
+     "url": "/img/works/portraits/09.webp",
+     "width": 1258,
+     "height": 2200
     },
     {
-     "url": "/img/weddings/07.jpg",
-     "width": 629,
+     "url": "/img/works/weddings/04.webp",
+     "width": 630,
      "height": 943
     },
     {
-     "url": "/img/food/04.jpg",
-     "width": 1600,
-     "height": 1067
+     "url": "/img/works/food/02.webp",
+     "width": 2200,
+     "height": 1466
     },
     {
-     "url": "/img/graduations/09.jpg",
-     "width": 1067,
-     "height": 1600
+     "url": "/img/works/graduations/19.webp",
+     "width": 1184,
+     "height": 1776
     },
     {
      "url": "/img/events/06.jpg",
@@ -29,29 +29,29 @@
      "height": 1229
     },
     {
-     "url": "/img/portraits/07.jpg",
-     "width": 1248,
-     "height": 832
+     "url": "/img/events/01.jpg",
+     "width": 888,
+     "height": 592
     },
     {
-     "url": "/img/weddings/05.jpg",
+     "url": "/img/works/weddings/06.webp",
      "width": 1066,
-     "height": 711
+     "height": 712
     },
     {
-     "url": "/img/graduations/06.jpg",
-     "width": 1248,
-     "height": 832
+     "url": "/img/works/graduations/03.webp",
+     "width": 2200,
+     "height": 1466
     },
     {
-     "url": "/img/portraits/01.jpg",
-     "width": 592,
-     "height": 888
+     "url": "/img/works/portraits/01.webp",
+     "width": 1184,
+     "height": 1776
     },
     {
-     "url": "/img/food/05.jpg",
-     "width": 648,
-     "height": 810
+     "url": "/img/works/food/03.webp",
+     "width": 1080,
+     "height": 1350
     }
    ]
   },
@@ -210,153 +210,107 @@
     "title": "Portraits",
     "note": "Styled & unscripted",
     "exposure": "f/1.8  1/200  ISO 100",
-    "layout": "original",
-    "ratio": 0.3667
+    "layout": "auto"
    },
    "photos": [
     {
-     "id": "2acb9c9d-ce67-404a-968e-1b5771627b4c",
+     "id": "a1000001-0000-4000-8000-000000000001",
      "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
-     "url": "/img/portraits/01.jpg",
+     "url": "/img/works/portraits/01.webp",
      "storage_path": null,
-     "width": 592,
-     "height": 888,
-     "alt": "Portraits photo 1",
+     "width": 1184,
+     "height": 1776,
+     "alt": "Man in a grey suit smiling at a bar",
      "position": 0,
-     "box": [
-      0,
-      0,
-      24.38,
-      98.11
-     ]
+     "box": null
     },
     {
-     "id": "1ccaca91-c042-4b0d-a927-a420e85c5c26",
+     "id": "a1000001-0000-4000-8000-000000000002",
      "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
-     "url": "/img/portraits/02.jpg",
+     "url": "/img/works/portraits/02.webp",
      "storage_path": null,
-     "width": 1067,
-     "height": 1600,
-     "alt": "Portraits photo 2",
+     "width": 1184,
+     "height": 1776,
+     "alt": "Woman in a yellow dress against a dark backdrop",
      "position": 1,
-     "box": [
-      22.36,
-      51.33,
-      14.51,
-      48.67
-     ]
+     "box": null
     },
     {
-     "id": "744a9ef1-5b4f-4894-8dc4-ba3a6aa59f87",
+     "id": "a1000001-0000-4000-8000-000000000003",
      "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
-     "url": "/img/portraits/03.jpg",
+     "url": "/img/works/portraits/03.webp",
      "storage_path": null,
-     "width": 410,
-     "height": 615,
-     "alt": "Portraits photo 3",
+     "width": 1360,
+     "height": 2040,
+     "alt": "Smiling woman in a red restaurant booth",
      "position": 2,
-     "box": [
-      24.38,
-      0,
-      12.78,
-      50.95
-     ]
+     "box": null
     },
     {
-     "id": "bfcdc3fc-c65d-4558-9c97-c2a53bd25d57",
+     "id": "a1000001-0000-4000-8000-000000000004",
      "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
-     "url": "/img/portraits/04.jpg",
+     "url": "/img/works/portraits/04.webp",
      "storage_path": null,
-     "width": 474,
-     "height": 632,
-     "alt": "Portraits photo 4",
+     "width": 1650,
+     "height": 2200,
+     "alt": "Close-up beauty portrait in white ruffles",
      "position": 3,
-     "box": [
-      36.88,
-      0,
-      14.03,
-      51.14
-     ]
+     "box": null
     },
     {
-     "id": "e65c10b9-4a3c-4df5-bc86-4dc512fb1782",
+     "id": "a1000001-0000-4000-8000-000000000005",
      "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
-     "url": "/img/portraits/05.jpg",
+     "url": "/img/works/portraits/05.webp",
      "storage_path": null,
-     "width": 832,
-     "height": 1248,
-     "alt": "Portraits photo 5",
+     "width": 1184,
+     "height": 1776,
+     "alt": "Woman in black lying on a white studio floor",
      "position": 4,
-     "box": [
-      36.88,
-      51.14,
-      12.71,
-      47.92
-     ]
+     "box": null
     },
     {
-     "id": "9aa7ee71-9a7f-4839-9953-59c56747f493",
+     "id": "a1000001-0000-4000-8000-000000000006",
      "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
-     "url": "/img/portraits/06.jpg",
+     "url": "/img/works/portraits/06.webp",
      "storage_path": null,
-     "width": 410,
-     "height": 615,
-     "alt": "Portraits photo 6",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Woman in a black top with red rose embroidery",
      "position": 5,
-     "box": [
-      49.38,
-      51.33,
-      11.67,
-      47.73
-     ]
+     "box": null
     },
     {
-     "id": "859d9fc1-db71-4a20-8c81-e7f275e0f6c8",
+     "id": "a1000001-0000-4000-8000-000000000007",
      "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
-     "url": "/img/portraits/07.jpg",
+     "url": "/img/works/portraits/07.webp",
      "storage_path": null,
-     "width": 1248,
-     "height": 832,
-     "alt": "Portraits photo 7",
+     "width": 1365,
+     "height": 2048,
+     "alt": "Office-themed portrait in front of a pinboard",
      "position": 6,
-     "box": [
-      50.97,
-      0.38,
-      25.07,
-      50.95
-     ]
+     "box": null
     },
     {
-     "id": "48715b46-bfaf-4dad-aba3-d15e93a14648",
+     "id": "a1000001-0000-4000-8000-000000000008",
      "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
-     "url": "/img/portraits/08.jpg",
+     "url": "/img/works/portraits/08.webp",
      "storage_path": null,
      "width": 546,
      "height": 820,
-     "alt": "Portraits photo 8",
+     "alt": "Escenzia perfume campaign portrait",
      "position": 7,
-     "box": [
-      61.32,
-      51.33,
-      14.72,
-      48.48
-     ]
+     "box": null
     },
     {
-     "id": "e589e488-5085-4f8f-bf77-6c1aeb6ac763",
+     "id": "a1000001-0000-4000-8000-000000000009",
      "section_id": "59850a01-50da-4d78-8533-005f25e12aa8",
-     "url": "/img/portraits/09.jpg",
+     "url": "/img/works/portraits/09.webp",
      "storage_path": null,
-     "width": 648,
-     "height": 972,
-     "alt": "Portraits photo 9",
+     "width": 1258,
+     "height": 2200,
+     "alt": "Woman in a cream Filipiniana-inspired outfit",
      "position": 8,
-     "box": [
-      75.56,
-      0,
-      24.44,
-      100
-     ]
+     "box": null
     }
    ]
   },
@@ -369,153 +323,217 @@
     "title": "Graduations",
     "note": "Caps up, class of forever",
     "exposure": "f/2.8  1/500  ISO 200",
-    "layout": "original",
-    "ratio": 0.3743
+    "layout": "auto"
    },
    "photos": [
     {
-     "id": "2f675ac8-e28a-448c-b99f-3b4862c8f1ac",
+     "id": "a1000002-0000-4000-8000-000000000001",
      "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
-     "url": "/img/graduations/01.jpg",
+     "url": "/img/works/graduations/01.webp",
      "storage_path": null,
-     "width": 683,
-     "height": 1025,
-     "alt": "Graduations photo 1",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Graduate in a cap looking up among trees",
      "position": 0,
-     "box": [
-      0,
-      0.19,
-      24.24,
-      99.81
-     ]
+     "box": null
     },
     {
-     "id": "0159d30c-fa66-44af-bcfa-4accf2d59704",
+     "id": "a1000002-0000-4000-8000-000000000002",
      "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
-     "url": "/img/graduations/02.jpg",
+     "url": "/img/works/graduations/02.webp",
      "storage_path": null,
-     "width": 832,
-     "height": 1248,
-     "alt": "Graduations photo 2",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Graduate in white in front of the university tower",
      "position": 1,
-     "box": [
-      23.96,
-      0,
-      12.64,
-      49.54
-     ]
+     "box": null
     },
     {
-     "id": "c74aaeff-13cd-4741-a6c4-bc9337f24c15",
+     "id": "a1000002-0000-4000-8000-000000000003",
      "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
-     "url": "/img/graduations/03.jpg",
+     "url": "/img/works/graduations/03.webp",
      "storage_path": null,
-     "width": 832,
-     "height": 1248,
-     "alt": "Graduations photo 3",
+     "width": 2200,
+     "height": 1466,
+     "alt": "Four graduates in front of the main building",
      "position": 2,
-     "box": [
-      23.96,
-      49.54,
-      12.64,
-      50.46
-     ]
+     "box": null
     },
     {
-     "id": "76a12137-eb65-4c82-864f-7b282dc09543",
+     "id": "a1000002-0000-4000-8000-000000000004",
      "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
-     "url": "/img/graduations/04.jpg",
+     "url": "/img/works/graduations/04.webp",
      "storage_path": null,
-     "width": 832,
-     "height": 1248,
-     "alt": "Graduations photo 4",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Graduate laughing in the rain",
      "position": 3,
-     "box": [
-      36.6,
-      0,
-      13.96,
-      49.54
-     ]
+     "box": null
     },
     {
-     "id": "9d9c5d77-4bfd-429b-af5f-35f5aa9613ec",
+     "id": "a1000002-0000-4000-8000-000000000005",
      "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
-     "url": "/img/graduations/05.jpg",
+     "url": "/img/works/graduations/05.webp",
      "storage_path": null,
-     "width": 832,
-     "height": 1248,
-     "alt": "Graduations photo 5",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Red gown in front of golden lights",
      "position": 4,
-     "box": [
-      36.6,
-      49.54,
-      13.96,
-      50.46
-     ]
+     "box": null
     },
     {
-     "id": "4694a268-b000-49eb-8598-5daf8d164372",
+     "id": "a1000002-0000-4000-8000-000000000006",
      "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
-     "url": "/img/graduations/06.jpg",
+     "url": "/img/works/graduations/06.webp",
      "storage_path": null,
-     "width": 1248,
-     "height": 832,
-     "alt": "Graduations photo 6",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Two graduates walking hand in hand",
      "position": 5,
-     "box": [
-      50.56,
-      0.19,
-      24.93,
-      49.54
-     ]
+     "box": null
     },
     {
-     "id": "a3cee895-c365-4afc-868e-972a20e19c50",
+     "id": "a1000002-0000-4000-8000-000000000007",
      "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
-     "url": "/img/graduations/07.jpg",
+     "url": "/img/works/graduations/07.webp",
      "storage_path": null,
-     "width": 832,
-     "height": 1248,
-     "alt": "Graduations photo 7",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Smiling graduate reaching her cap to the camera",
      "position": 6,
-     "box": [
-      50.56,
-      49.54,
-      12.43,
-      50.46
-     ]
+     "box": null
     },
     {
-     "id": "6f056f8b-b476-4fc1-b250-822b88ae406d",
+     "id": "a1000002-0000-4000-8000-000000000008",
      "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
-     "url": "/img/graduations/08.jpg",
+     "url": "/img/works/graduations/08.webp",
      "storage_path": null,
-     "width": 832,
-     "height": 1248,
-     "alt": "Graduations photo 8",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Graduates spinning in a circle on the field",
      "position": 7,
-     "box": [
-      62.36,
-      49.54,
-      12.64,
-      50.46
-     ]
+     "box": null
     },
     {
-     "id": "64ee00f7-216e-4571-89ce-63d5636efc53",
+     "id": "a1000002-0000-4000-8000-000000000009",
      "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
-     "url": "/img/graduations/09.jpg",
+     "url": "/img/works/graduations/09.webp",
      "storage_path": null,
-     "width": 1067,
-     "height": 1600,
-     "alt": "Graduations photo 9",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Portrait beside the tiger statue",
      "position": 8,
-     "box": [
-      75,
-      0.19,
-      25,
-      99.81
-     ]
+     "box": null
+    },
+    {
+     "id": "a1000002-0000-4000-8000-000000000010",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/works/graduations/10.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Five friends in pastel dresses walking on campus",
+     "position": 9,
+     "box": null
+    },
+    {
+     "id": "a1000002-0000-4000-8000-000000000011",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/works/graduations/11.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Graduate in a barong holding his cap",
+     "position": 10,
+     "box": null
+    },
+    {
+     "id": "a1000002-0000-4000-8000-000000000012",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/works/graduations/12.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Silhouette in a gown against golden lights",
+     "position": 11,
+     "box": null
+    },
+    {
+     "id": "a1000002-0000-4000-8000-000000000013",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/works/graduations/13.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Graduate sitting on the grass",
+     "position": 12,
+     "box": null
+    },
+    {
+     "id": "a1000002-0000-4000-8000-000000000014",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/works/graduations/14.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Three graduates having coffee",
+     "position": 13,
+     "box": null
+    },
+    {
+     "id": "a1000002-0000-4000-8000-000000000015",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/works/graduations/15.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Red gown against concrete architecture",
+     "position": 14,
+     "box": null
+    },
+    {
+     "id": "a1000002-0000-4000-8000-000000000016",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/works/graduations/16.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Graduate with a purple hood on the walkway",
+     "position": 15,
+     "box": null
+    },
+    {
+     "id": "a1000002-0000-4000-8000-000000000017",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/works/graduations/17.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Graduate in white on the university field",
+     "position": 16,
+     "box": null
+    },
+    {
+     "id": "a1000002-0000-4000-8000-000000000018",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/works/graduations/18.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Dancing on the field in front of the tower",
+     "position": 17,
+     "box": null
+    },
+    {
+     "id": "a1000002-0000-4000-8000-000000000019",
+     "section_id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
+     "url": "/img/works/graduations/19.webp",
+     "storage_path": null,
+     "width": 1184,
+     "height": 1776,
+     "alt": "Graduate in white on red steps",
+     "position": 18,
+     "box": null
     }
    ]
   },
@@ -528,121 +546,107 @@
     "title": "Weddings",
     "note": "Vows, rings & quiet moments",
     "exposure": "f/1.4  1/160  ISO 400",
-    "layout": "original",
-    "ratio": 0.375
+    "layout": "auto"
    },
    "photos": [
     {
-     "id": "5f1aa616-89c2-4e03-b34d-ff1de0d1de8d",
+     "id": "a1000003-0000-4000-8000-000000000001",
      "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
-     "url": "/img/weddings/01.jpg",
+     "url": "/img/works/weddings/01.webp",
      "storage_path": null,
-     "width": 711,
+     "width": 712,
      "height": 1066,
-     "alt": "Weddings photo 1",
+     "alt": "Couple at the church altar",
      "position": 0,
-     "box": [
-      0,
-      0.37,
-      24.24,
-      99.63
-     ]
+     "box": null
     },
     {
-     "id": "0b986ca0-c4c5-406b-a7d6-96a1978c721b",
+     "id": "a1000003-0000-4000-8000-000000000002",
      "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
-     "url": "/img/weddings/02.jpg",
+     "url": "/img/works/weddings/02.webp",
      "storage_path": null,
-     "width": 474,
-     "height": 711,
-     "alt": "Weddings photo 2",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Couple holding hands under sunlit trees",
      "position": 1,
-     "box": [
-      23.96,
-      0.37,
-      12.92,
-      49.26
-     ]
+     "box": null
     },
     {
-     "id": "ff634892-f804-4d42-b651-e235fb9ed86c",
+     "id": "a1000003-0000-4000-8000-000000000003",
      "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
-     "url": "/img/weddings/03.jpg",
+     "url": "/img/works/weddings/03.webp",
      "storage_path": null,
-     "width": 437,
-     "height": 655,
-     "alt": "Weddings photo 3",
+     "width": 2200,
+     "height": 1466,
+     "alt": "Couple at the top of a grand staircase",
      "position": 2,
-     "box": [
-      24.24,
-      49.63,
-      12.64,
-      50.37
-     ]
+     "box": null
     },
     {
-     "id": "4955a250-a82a-4dc6-99c1-016ccd58abd5",
+     "id": "a1000003-0000-4000-8000-000000000004",
      "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
-     "url": "/img/weddings/04.jpg",
+     "url": "/img/works/weddings/04.webp",
      "storage_path": null,
-     "width": 474,
-     "height": 711,
-     "alt": "Weddings photo 4",
+     "width": 630,
+     "height": 943,
+     "alt": "Couple embracing under a chandelier",
      "position": 3,
-     "box": [
-      36.88,
-      0,
-      13.68,
-      49.63
-     ]
+     "box": null
     },
     {
-     "id": "950b908d-8364-474c-b920-ebbd93a7e393",
+     "id": "a1000003-0000-4000-8000-000000000005",
      "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
-     "url": "/img/weddings/05.jpg",
+     "url": "/img/works/weddings/05.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Hands with wedding rings",
+     "position": 4,
+     "box": null
+    },
+    {
+     "id": "a1000003-0000-4000-8000-000000000006",
+     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+     "url": "/img/works/weddings/06.webp",
      "storage_path": null,
      "width": 1066,
-     "height": 711,
-     "alt": "Weddings photo 5",
-     "position": 4,
-     "box": [
-      36.88,
-      49.63,
-      37.36,
-      50.37
-     ]
-    },
-    {
-     "id": "fbbf682f-c96e-452f-84e6-e72e10573e29",
-     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
-     "url": "/img/weddings/06.jpg",
-     "storage_path": null,
-     "width": 820,
-     "height": 546,
-     "alt": "Weddings photo 6",
+     "height": 712,
+     "alt": "Couple showing their rings",
      "position": 5,
-     "box": [
-      50.56,
-      0.37,
-      24.93,
-      49.44
-     ]
+     "box": null
     },
     {
-     "id": "fe5069b4-c992-48c5-9f9e-bbc61549d34d",
+     "id": "a1000003-0000-4000-8000-000000000007",
      "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
-     "url": "/img/weddings/07.jpg",
+     "url": "/img/works/weddings/07.webp",
      "storage_path": null,
-     "width": 629,
-     "height": 943,
-     "alt": "Weddings photo 7",
+     "width": 1466,
+     "height": 2200,
+     "alt": "Couple dancing outdoors",
      "position": 6,
-     "box": [
-      75,
-      0,
-      25,
-      100
-     ]
+     "box": null
+    },
+    {
+     "id": "a1000003-0000-4000-8000-000000000008",
+     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+     "url": "/img/works/weddings/08.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Couple by a tall arched window",
+     "position": 7,
+     "box": null
+    },
+    {
+     "id": "a1000003-0000-4000-8000-000000000009",
+     "section_id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
+     "url": "/img/works/weddings/09.webp",
+     "storage_path": null,
+     "width": 1360,
+     "height": 2040,
+     "alt": "Silhouette of a couple by a window",
+     "position": 8,
+     "box": null
     }
    ]
   },
@@ -766,89 +770,107 @@
     "title": "Food Photography",
     "note": "Plates that sell themselves",
     "exposure": "f/4.0  1/60  ISO 200",
-    "layout": "original",
-    "ratio": 0.4389
+    "layout": "auto"
    },
    "photos": [
     {
-     "id": "caab70a6-800f-4292-8a71-907807a2d737",
+     "id": "a1000004-0000-4000-8000-000000000001",
      "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
-     "url": "/img/food/01.jpg",
+     "url": "/img/works/food/01.webp",
      "storage_path": null,
-     "width": 820,
-     "height": 820,
-     "alt": "Food Photography photo 1",
+     "width": 1360,
+     "height": 2040,
+     "alt": "Pizza with basil on a wooden table",
      "position": 0,
-     "box": [
-      0,
-      0.79,
-      29.38,
-      66.93
-     ]
+     "box": null
     },
     {
-     "id": "f14d4d91-2504-4326-85c2-00b928edd0ef",
+     "id": "a1000004-0000-4000-8000-000000000002",
      "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
-     "url": "/img/food/02.jpg",
+     "url": "/img/works/food/02.webp",
      "storage_path": null,
-     "width": 832,
-     "height": 1248,
-     "alt": "Food Photography photo 2",
+     "width": 2200,
+     "height": 1466,
+     "alt": "Table full of shared dishes",
      "position": 1,
-     "box": [
-      29.31,
-      0,
-      15.97,
-      50.32
-     ]
+     "box": null
     },
     {
-     "id": "b8725e82-6c06-4753-a197-fa74770cf0c7",
+     "id": "a1000004-0000-4000-8000-000000000003",
      "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
-     "url": "/img/food/03.jpg",
+     "url": "/img/works/food/03.webp",
      "storage_path": null,
-     "width": 1600,
-     "height": 1067,
-     "alt": "Food Photography photo 3",
+     "width": 1080,
+     "height": 1350,
+     "alt": "Texas Roadhouse meal with a guest",
      "position": 2,
-     "box": [
-      29.31,
-      50.32,
-      45.07,
-      49.68
-     ]
+     "box": null
     },
     {
-     "id": "65384be8-2805-4603-8c07-ef86da5d1903",
+     "id": "a1000004-0000-4000-8000-000000000004",
      "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
-     "url": "/img/food/04.jpg",
+     "url": "/img/works/food/04.webp",
      "storage_path": null,
-     "width": 1600,
-     "height": 1067,
-     "alt": "Food Photography photo 4",
+     "width": 2048,
+     "height": 2048,
+     "alt": "Texas Roadhouse set meal campaign",
      "position": 3,
-     "box": [
-      45.28,
-      0.79,
-      29.03,
-      49.84
-     ]
+     "box": null
     },
     {
-     "id": "143d2c0e-7be6-4f78-af62-1890c232fe29",
+     "id": "a1000004-0000-4000-8000-000000000005",
      "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
-     "url": "/img/food/05.jpg",
+     "url": "/img/works/food/05.webp",
      "storage_path": null,
-     "width": 648,
-     "height": 810,
-     "alt": "Food Photography photo 5",
+     "width": 1184,
+     "height": 1776,
+     "alt": "Tanduay rum bottles",
      "position": 4,
-     "box": [
-      74.38,
-      0.79,
-      25.62,
-      72.15
-     ]
+     "box": null
+    },
+    {
+     "id": "a1000004-0000-4000-8000-000000000006",
+     "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
+     "url": "/img/works/food/06.webp",
+     "storage_path": null,
+     "width": 1080,
+     "height": 1350,
+     "alt": "Valencia's La Merienda campaign",
+     "position": 5,
+     "box": null
+    },
+    {
+     "id": "a1000004-0000-4000-8000-000000000007",
+     "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
+     "url": "/img/works/food/07.webp",
+     "storage_path": null,
+     "width": 1080,
+     "height": 1350,
+     "alt": "Valencia's steak pasta campaign",
+     "position": 6,
+     "box": null
+    },
+    {
+     "id": "a1000004-0000-4000-8000-000000000008",
+     "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
+     "url": "/img/works/food/08.webp",
+     "storage_path": null,
+     "width": 1466,
+     "height": 2200,
+     "alt": "Spaghetti and meatballs with waffles",
+     "position": 7,
+     "box": null
+    },
+    {
+     "id": "a1000004-0000-4000-8000-000000000009",
+     "section_id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
+     "url": "/img/works/food/09.webp",
+     "storage_path": null,
+     "width": 1360,
+     "height": 2040,
+     "alt": "Iced and hot coffee drinks",
+     "position": 8,
+     "box": null
     }
    ]
   },
