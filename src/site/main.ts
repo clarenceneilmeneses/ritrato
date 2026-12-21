@@ -440,11 +440,12 @@ function heroTunnel() {
   });
 }
 
-/* The aperture in his logo zooms up, its six blades turn into his photos and
+/* The aperture in his logo zooms up, its six white blades
    close over the screen like a shutter, then open on the first section, centred
    on Max's face. Drawn on one screen-sized canvas: scaling the logo itself that
    far would need a layer dozens of screens wide, which phones can't hold. */
 const LENS_IN = .8, LENS_OUT = .8; // screens of scrolling: closing, opening
+const BLADE_PHOTOS = false; // true: the white blades develop into his photos as they grow
 let lens: ScrollTrigger | null = null;
 
 function heroLens() {
@@ -503,7 +504,7 @@ function heroLens() {
       ? R * .3 * (1 - between(p, SHUT * .35, SHUT - .05))
       : to.r * 1.2 * openEase(between(p, SHUT, .99));
     const turn = p * 3.4;
-    const dev = between(p, .05, SHUT * .6); // white blades develop into photos
+    const dev = BLADE_PHOTOS ? between(p, .05, SHUT * .6) : 0; // white blades develop into photos
     const STEP = Math.PI / 3, far = R * 3;
 
     g.save();
