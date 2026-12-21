@@ -9,7 +9,7 @@ import {
   type EditorProps,
 } from "./editors";
 import type {
-  AboutContent, Content, GalleryContent, Section, SectionContent, SectionType, TestimonialsContent, TextContent,
+  AboutContent, BrandsContent, Content, GalleryContent, Section, SectionContent, SectionType, TestimonialsContent, TextContent,
 } from "../shared/types";
 
 type View = "hero" | "booking" | "seo" | "sections" | `s:${string}`;
@@ -137,20 +137,21 @@ function Gate({ session }: { session: Session }) {
 
 /* ---------------------------------------------------------- dashboard ---- */
 const NEW_CONTENT: Record<SectionType, () => SectionContent> = {
-  gallery: () => ({ title: "New gallery", note: "", effect: "pile", exposure: "", layout: "auto" } as GalleryContent),
+  gallery: () => ({ title: "New gallery", note: "", exposure: "", layout: "auto" } as GalleryContent),
   testimonials: () => ({ title: "Kind words", hint: "Go on, drag them around ↻", items: [{ name: "", quote: "", stars: 5 }] } as TestimonialsContent),
   text: () => ({ heading: "New section", body: "" } as TextContent),
   about: () => ({ title: "Who am I?", intro: "", bullets: [], tag: "", photo: null } as AboutContent),
   marquee: () => ({ words: [] }),
+  brands: () => ({ title: "Worked with" } as BrandsContent),
 };
 const TYPE_LABEL: Record<SectionType, string> = {
-  gallery: "Gallery", testimonials: "Testimonials", text: "Text", about: "About", marquee: "Scrolling words",
+  gallery: "Gallery", testimonials: "Testimonials", text: "Text", about: "About", marquee: "Scrolling words", brands: "Brands",
 };
-const TYPE_ICON: Record<SectionType, IconName> = { gallery: "grid", testimonials: "quote", text: "text", about: "user", marquee: "marquee" };
+const TYPE_ICON: Record<SectionType, IconName> = { gallery: "grid", testimonials: "quote", text: "text", about: "user", marquee: "marquee", brands: "layers" };
 const TYPE_HINT: Partial<Record<SectionType, string>> = {
-  gallery: "A collage of photos", text: "A heading and paragraphs", testimonials: "Client reviews as cards", about: "Photo and a short bio",
+  gallery: "A collage of photos", text: "A heading and paragraphs", testimonials: "Client reviews as cards", about: "Photo and a short bio", brands: "Logos of clients",
 };
-const ADDABLE: SectionType[] = ["gallery", "text", "testimonials", "about"];
+const ADDABLE: SectionType[] = ["gallery", "brands", "text", "testimonials", "about"];
 /** The sidebar, in the order things appear on the site. "sections" opens the page sections. */
 const NAV: { view: View | "sections"; label: string; icon: IconName }[] = [
   { view: "hero", label: "Hero", icon: "image" },
@@ -377,7 +378,7 @@ function Dashboard({ session }: { session: Session }) {
     editor = (
       <div key={current.id}>
         {{
-          about: <AboutEditor {...sp} />, marquee: <MarqueeEditor {...sp} />, gallery: <GalleryEditor {...sp} />,
+          about: <AboutEditor {...sp} />, marquee: <MarqueeEditor {...sp} />, gallery: <GalleryEditor {...sp} />, brands: <GalleryEditor {...sp} />,
           testimonials: <TestimonialsEditor {...sp} />, text: <TextEditor {...sp} />,
         }[current.type]}
       </div>

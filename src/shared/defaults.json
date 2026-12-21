@@ -100,14 +100,112 @@
    "photos": []
   },
   {
+   "id": "b7a4d0c2-5e1f-4c39-9d68-2f8e61a3c750",
+   "type": "brands",
+   "position": 1,
+   "visible": true,
+   "content": {
+    "title": "Worked with"
+   },
+   "photos": [
+    {
+     "id": "b7a4d0c2-5e1f-4c39-9d68-000000000001",
+     "section_id": "b7a4d0c2-5e1f-4c39-9d68-2f8e61a3c750",
+     "url": "/img/brands/art-in-island.webp",
+     "storage_path": null,
+     "width": 1301,
+     "height": 215,
+     "alt": "Art in Island, The Media Square",
+     "position": 0,
+     "box": null
+    },
+    {
+     "id": "b7a4d0c2-5e1f-4c39-9d68-000000000002",
+     "section_id": "b7a4d0c2-5e1f-4c39-9d68-2f8e61a3c750",
+     "url": "/img/brands/valencias.webp",
+     "storage_path": null,
+     "width": 1108,
+     "height": 253,
+     "alt": "Valencia's House of Paella",
+     "position": 1,
+     "box": null
+    },
+    {
+     "id": "b7a4d0c2-5e1f-4c39-9d68-000000000003",
+     "section_id": "b7a4d0c2-5e1f-4c39-9d68-2f8e61a3c750",
+     "url": "/img/brands/escenzia.webp",
+     "storage_path": null,
+     "width": 703,
+     "height": 398,
+     "alt": "Escenzia",
+     "position": 2,
+     "box": null
+    },
+    {
+     "id": "b7a4d0c2-5e1f-4c39-9d68-000000000004",
+     "section_id": "b7a4d0c2-5e1f-4c39-9d68-2f8e61a3c750",
+     "url": "/img/brands/tanduay.webp",
+     "storage_path": null,
+     "width": 1148,
+     "height": 244,
+     "alt": "Tanduay Brands International",
+     "position": 3,
+     "box": null
+    },
+    {
+     "id": "b7a4d0c2-5e1f-4c39-9d68-000000000005",
+     "section_id": "b7a4d0c2-5e1f-4c39-9d68-2f8e61a3c750",
+     "url": "/img/brands/texas-roadhouse.webp",
+     "storage_path": null,
+     "width": 721,
+     "height": 389,
+     "alt": "Texas Roadhouse",
+     "position": 4,
+     "box": null
+    },
+    {
+     "id": "b7a4d0c2-5e1f-4c39-9d68-000000000006",
+     "section_id": "b7a4d0c2-5e1f-4c39-9d68-2f8e61a3c750",
+     "url": "/img/brands/easybus.webp",
+     "storage_path": null,
+     "width": 1075,
+     "height": 261,
+     "alt": "EasyBus PH",
+     "position": 5,
+     "box": null
+    },
+    {
+     "id": "b7a4d0c2-5e1f-4c39-9d68-000000000007",
+     "section_id": "b7a4d0c2-5e1f-4c39-9d68-2f8e61a3c750",
+     "url": "/img/brands/ananas.webp",
+     "storage_path": null,
+     "width": 832,
+     "height": 337,
+     "alt": "Ananas",
+     "position": 6,
+     "box": null
+    },
+    {
+     "id": "b7a4d0c2-5e1f-4c39-9d68-000000000008",
+     "section_id": "b7a4d0c2-5e1f-4c39-9d68-2f8e61a3c750",
+     "url": "/img/brands/ayala-museum.webp",
+     "storage_path": null,
+     "width": 1278,
+     "height": 219,
+     "alt": "Ayala Museum",
+     "position": 7,
+     "box": null
+    }
+   ]
+  },
+  {
    "id": "59850a01-50da-4d78-8533-005f25e12aa8",
    "type": "gallery",
-   "position": 1,
+   "position": 2,
    "visible": true,
    "content": {
     "title": "Portraits",
     "note": "Styled & unscripted",
-    "effect": "pile",
     "exposure": "f/1.8  1/200  ISO 100",
     "layout": "original",
     "ratio": 0.3667
@@ -262,12 +360,11 @@
   {
    "id": "18531b46-e24d-4b89-8fcb-c4713ce4ecb8",
    "type": "gallery",
-   "position": 2,
+   "position": 3,
    "visible": true,
    "content": {
     "title": "Graduations",
     "note": "Caps up, class of forever",
-    "effect": "toss",
     "exposure": "f/2.8  1/500  ISO 200",
     "layout": "original",
     "ratio": 0.3743
@@ -422,12 +519,11 @@
   {
    "id": "de79d17d-ef24-4c61-933e-dc969e5e0e70",
    "type": "gallery",
-   "position": 3,
+   "position": 4,
    "visible": true,
    "content": {
     "title": "Weddings",
     "note": "Vows, rings & quiet moments",
-    "effect": "iris",
     "exposure": "f/1.4  1/160  ISO 400",
     "layout": "original",
     "ratio": 0.375
@@ -550,12 +646,11 @@
   {
    "id": "b6864db8-3684-4ddd-b974-087af84b08c6",
    "type": "gallery",
-   "position": 4,
+   "position": 5,
    "visible": true,
    "content": {
     "title": "Events",
     "note": "Stages, parties & celebrations",
-    "effect": "flash",
     "exposure": "f/2.0  1/125  ISO 1600",
     "layout": "original",
     "ratio": 0.4125
@@ -662,12 +757,11 @@
   {
    "id": "e6a8ec76-06de-4d53-b8df-d48178c17a16",
    "type": "gallery",
-   "position": 5,
+   "position": 6,
    "visible": true,
    "content": {
     "title": "Food Photography",
     "note": "Plates that sell themselves",
-    "effect": "serve",
     "exposure": "f/4.0  1/60  ISO 200",
     "layout": "original",
     "ratio": 0.4389
@@ -758,7 +852,7 @@
   {
    "id": "634f4de5-11ad-4da4-b794-81494511450f",
    "type": "testimonials",
-   "position": 6,
+   "position": 7,
    "visible": true,
    "content": {
     "title": "Client Testimonials",

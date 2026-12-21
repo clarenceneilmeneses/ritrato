@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import * as api from "./api";
 import { Icon } from "./icons";
 import { Area, CollagePreview, DropZone, Field, IconBtn, ListEditor, SaveBar, Text, move, pickFile, toast } from "./ui";
-import { EFFECTS } from "../shared/types";
 import type {
   AboutContent, Content, GalleryContent, MarqueeContent, Photo, Pic, Section, SiteContent,
   TestimonialsContent, TextContent,
@@ -268,9 +267,12 @@ export function TestimonialsEditor(p: SectionEditorProps) {
   );
 }
 
-/* ================================================================ GALLERY == */
+/* ====================================================== GALLERY & BRANDS == */
+/** Both are a title plus a grid of pictures; brand logos are cleaned up on upload. */
 export function GalleryEditor(p: SectionEditorProps) {
   const { draft, setDraft, bar } = useSectionDraft<GalleryContent>(p);
+  const brands = p.section.type === "brands";
+  const noun = brands ? "logo" : "photo";
   const photos = p.section.photos;
   const [order, setOrder] = useState<Photo[]>(photos);
   const [busy, setBusy] = useState<string | null>(null);
@@ -294,9 +296,9 @@ export function GalleryEditor(p: SectionEditorProps) {
   };
 
   const upload = (files: File[]) => run(`Uploading 0 of ${files.length}…`, async () => {
-    await api.addPhotos(p.section.id, files, order.length, (n) => setBusy(`Uploading ${n} of ${files.length}…`));
+    await api.addPhotos(p.section.id, brands ? await Promise.all(files.map(api.prepareLogo)) : files, order.length, (n) => setBusy(`Uploading ${n} of ${files.length}…`));
     await leaveOriginal();
-  }, files.length === 1 ? "Photo added." : `${files.length} photos added.`);
+  }, files.length === 1 ? `Added 1 ${noun}.` : `Added ${files.length} ${noun}s.`);
 
   const reorder = (next: Photo[]) => {
     setOrder(next);
@@ -307,17 +309,17 @@ export function GalleryEditor(p: SectionEditorProps) {
   };
 
   const remove = (ph: Photo) => {
-    if (!confirm("Delete this photo from the gallery? This can't be undone.")) return;
+    if (!confirm(`Delete this ${noun}? This can't be undone.`)) return;
     run("Deleting…", async () => {
       await api.deletePhoto(ph);
       await api.savePositions("photos", order.filter((x) => x.id !== ph.id).map((x) => x.id));
       await leaveOriginal();
-    }, "Photo deleted.");
+    }, brands ? "Logo deleted." : "Photo deleted.");
   };
 
   const replace = async (ph: Photo) => {
     const f = await pickFile();
-    if (f) run("Uploading…", async () => { await api.replacePhoto(ph, f); }, "Photo replaced.");
+    if (f) run("Uploading…", async () => { await api.replacePhoto(ph, brands ? await api.prepareLogo(f) : f); }, brands ? "Logo replaced." : "Photo replaced.");
   };
 
   const saveAlt = (ph: Photo, alt: string) => {
@@ -325,25 +327,17 @@ export function GalleryEditor(p: SectionEditorProps) {
     api.updatePhoto(ph.id, { alt }).then(p.reload).catch(toast.error);
   };
 
-  const effect = EFFECTS.find((e) => e.value === draft.effect);
   return (
-    <Panel title={saved.title || "Gallery"} intro="A collage of photos with its own scroll animation.">
+    <Panel title={saved.title || (brands ? "Brands" : "Gallery")} intro={brands ? "Logos of the brands Max has worked with." : "A collage of photos that deals out like a stack of prints as people scroll."}>
       <Card title="Details">
-        <div className="grid2">
-          <Field label="Title"><Text value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} /></Field>
-          <Field label="How the photos come in" hint={effect?.hint}>
-            <select className="input" value={draft.effect} onChange={(e) => setDraft({ ...draft, effect: e.target.value as GalleryContent["effect"] })}>
-              {EFFECTS.map((e) => <option key={e.value} value={e.value}>{e.label}</option>)}
-            </select>
-          </Field>
-        </div>
+        <Field label="Title"><Text value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} /></Field>
       </Card>
 
-      <Card title={`Photos · ${order.length}`} aside={<span className="muted">Drag to reorder. On a computer, the first and last photos become the tall side photos when both are portrait.</span>}>
+      <Card title={`${brands ? "Logos" : "Photos"} · ${order.length}`} aside={<span className="muted">{brands ? "Drag to reorder. New logos are trimmed and turned white automatically; use one on a plain or transparent background." : "Drag to reorder. On a computer, the first and last photos become the tall side photos when both are portrait."}</span>}>
         {isOriginal && (
           <p className="notice">This gallery uses the exact layout from the PDF. Adding, removing or reordering photos switches it to the automatic layout.</p>
         )}
-        <div className="photo-grid">
+        <div className={`photo-grid ${brands ? "logos" : ""}`}>
           {order.map((ph, i) => (
             <figure
               key={ph.id}
@@ -369,7 +363,7 @@ export function GalleryEditor(p: SectionEditorProps) {
                 <IconBtn label="Replace photo" disabled={!!busy} onClick={() => replace(ph)}><Icon name="replace" size={16} /></IconBtn>
                 <IconBtn label="Delete photo" tone="danger" disabled={!!busy} onClick={() => remove(ph)}><Icon name="x" size={16} /></IconBtn>
               </div>
-              <input className="input alt" defaultValue={ph.alt} placeholder="Describe the photo (for Google & screen readers)"
+              <input className="input alt" defaultValue={ph.alt} placeholder={brands ? "Brand name" : "Describe the photo (for Google & screen readers)"}
                 onBlur={(e) => saveAlt(ph, e.target.value)} />
             </figure>
           ))}
@@ -377,9 +371,9 @@ export function GalleryEditor(p: SectionEditorProps) {
         <DropZone busy={busy} onFiles={upload} />
       </Card>
 
-      <Card title="Preview on a computer">
+      {!brands && <Card title="Preview on a computer">
         <CollagePreview content={{ ...draft, layout: saved.layout }} photos={order} />
-      </Card>
+      </Card>}
       {bar}
     </Panel>
   );

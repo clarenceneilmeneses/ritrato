@@ -1,5 +1,4 @@
-export type Effect = "pile" | "toss" | "iris" | "flash" | "serve";
-export type SectionType = "about" | "marquee" | "gallery" | "testimonials" | "text";
+export type SectionType = "about" | "marquee" | "gallery" | "testimonials" | "text" | "brands";
 
 /** A picture with its pixel size, so layouts can be worked out before it loads. */
 export interface Pic {
@@ -38,12 +37,15 @@ export interface MarqueeContent {
 export interface GalleryContent {
   title: string;
   note: string;
-  effect: Effect;
   exposure: string;
   /** "original" keeps the boxes measured from the PDF; "auto" lays photos out by itself */
   layout: "original" | "auto";
   /** height / width of the original collage (only for "original") */
   ratio?: number;
+}
+/** The logos are the section's photos. */
+export interface BrandsContent {
+  title: string;
 }
 export interface Testimonial {
   name: string;
@@ -60,7 +62,7 @@ export interface TextContent {
   body: string;
 }
 
-export type SectionContent = AboutContent | MarqueeContent | GalleryContent | TestimonialsContent | TextContent;
+export type SectionContent = AboutContent | MarqueeContent | GalleryContent | TestimonialsContent | TextContent | BrandsContent;
 
 export interface Section<C = SectionContent> {
   id: string;
@@ -83,11 +85,3 @@ export interface Content {
   site: SiteContent;
   sections: Section[];
 }
-
-export const EFFECTS: { value: Effect; label: string; hint: string }[] = [
-  { value: "pile", label: "Print pile", hint: "A stack of prints deals out and develops from black and white" },
-  { value: "toss", label: "Cap toss", hint: "Photos are thrown up and land in place" },
-  { value: "iris", label: "Lens iris", hint: "Soft circular openings, one by one" },
-  { value: "flash", label: "Camera flash", hint: "Each photo pops in with a flash" },
-  { value: "serve", label: "Served", hint: "Photos slide in from both sides" },
-];

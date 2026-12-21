@@ -13,7 +13,7 @@ import Lenis from "lenis";
 import { loadContent } from "../shared/content";
 import { collageLayout } from "../shared/layout";
 import type {
-  AboutContent, Box, Content, Effect, GalleryContent, Pic, Section,
+  AboutContent, Box, BrandsContent, Content, GalleryContent, Pic, Section,
   TestimonialsContent, TextContent,
 } from "../shared/types";
 
@@ -43,7 +43,6 @@ const bold = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong
 interface Chapter {
   key: string;
   title: string;
-  fx: Effect;
   ratio: number;
   fits: boolean; // short enough to pin on one screen
   items: { url: string; w: number; h: number; box: Box; alt: string }[];
@@ -82,6 +81,7 @@ function render(content: Content) {
       case "gallery": return renderGallery(s as Section<GalleryContent>, gi++, anchor(gi === 1 ? "work" : "g-" + s.id.slice(0, 6), "g-" + s.id.slice(0, 6)));
       case "testimonials": return renderTestimonials(s as Section<TestimonialsContent>, anchor("kind-words", "kind-" + s.id.slice(0, 6)));
       case "text": return renderText(s as Section<TextContent>, "t-" + s.id.slice(0, 6));
+      case "brands": return renderBrands(s as Section<BrandsContent>, anchor("brands", "brands-" + s.id.slice(0, 6)));
       default: return "";
     }
   }).join("\n");
@@ -125,7 +125,7 @@ function renderGallery(s: Section<GalleryContent>, index: number, id: string) {
   if (!photos.length) return "";
   const layout = collageLayout(c, photos);
   const ch: Chapter = {
-    key: s.id, title: c.title, fx: c.effect || "pile",
+    key: s.id, title: c.title,
     ratio: layout.ratio, fits: layout.ratio <= 0.62,
     items: photos.map((p, i) => ({ url: p.url, w: p.width, h: p.height, box: layout.boxes[i], alt: p.alt || `${c.title} photo ${i + 1}` })),
   };
@@ -135,7 +135,7 @@ function renderGallery(s: Section<GalleryContent>, index: number, id: string) {
     return `<a class="tile${it.w / it.h > 1.2 ? " is-wide" : ""}" href="${esc(it.url)}" data-ch="${s.id}" data-i="${i}"
       style="left:${x}%;top:${y}%;width:${bw}%;height:${bh}%"
       aria-label="${esc(c.title)} photo ${i + 1} of ${ch.items.length}, open larger">
-      <div class="tile-in"><img src="${esc(it.url)}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"><span class="tile-flash"></span></div></a>`;
+      <div class="tile-in"><img src="${esc(it.url)}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"></div></a>`;
   }).join("");
   return `<section class="chapter${ch.fits ? "" : " is-tall"}" id="${id}" data-key="${s.id}" data-hud="${esc(c.title)}">
     <div class="ch-head">
@@ -163,6 +163,19 @@ function renderTestimonials(s: Section<TestimonialsContent>, id: string) {
       ${c.hint ? `<p class="kind-hint">${esc(c.hint)}</p>` : ""}
     </div>
     <div class="kind-board">${notes}</div>
+  </section>`;
+}
+
+function renderBrands(s: Section<BrandsContent>, id: string) {
+  if (!s.photos?.length) return "";
+  const logos = s.photos.map((p) => {
+    // a wide wordmark and a square badge should weigh the same, so width follows the root of the shape
+    const w = Math.min(88, 36 * Math.sqrt(p.width && p.height ? p.width / p.height : 1));
+    return `<li><img src="${esc(p.url)}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" style="width:${w.toFixed(1)}%" decoding="async"></li>`;
+  }).join("");
+  return `<section class="brands" id="${id}" data-hud="${esc(s.content.title)}">
+    ${s.content.title ? `<h2 class="brands-title">${esc(s.content.title)}</h2>` : ""}
+    <ul class="brands-grid">${logos}</ul>
   </section>`;
 }
 
@@ -267,7 +280,7 @@ document.addEventListener("click", (e) => {
 /** The camera frame belongs to the hero; the nav only arrives once you've scrolled past it. */
 function heroChrome() {
   ScrollTrigger.create({
-    trigger: ".hero", start: "top top", end: () => `+=${innerHeight * 0.9}`,
+    trigger: ".hero", start: "top top", end: () => `+=${innerHeight * 0.45}`,
     onLeave: () => document.body.classList.add("past-hero"),
     onEnterBack: () => document.body.classList.remove("past-hero"),
   });
@@ -379,6 +392,7 @@ function initScroll() {
       $$(".about").forEach(aboutIn);
       CHAPTERS.forEach((ch) => (desktop && ch.fits ? chapterPinned(ch) : chapterReveal(ch)));
       $$(".kind").forEach((k) => kindIn(k, desktop));
+      $$(".brands").forEach(brandsIn);
       $$(".textblock").forEach(textIn);
       bookIn();
       // the nav aperture turns as you scroll
@@ -405,32 +419,37 @@ function heroMouse() {
   });
 }
 
-/* scrolling the hero flies the camera through the photos */
+/* scrolling the hero flies the camera through the photos, while the next section
+   already rises over it (.hero-overlap), so the screen is never left empty */
 function heroTunnel() {
-  const tl = gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "+=110%", pin: true, scrub: lite ? .5 : 1, anticipatePin: 1 } });
-  tl.to(".hero-logo", { scale: .55, opacity: 0, ...(lite ? {} : { filter: "blur(10px)" }), ease: "power2.in" }, 0)
+  document.body.classList.add("hero-overlap");
+  const tl = gsap.timeline({
+    defaults: { duration: 1 }, // fill the whole hold: GSAP's own default is half of it, which left a black gap
+    scrollTrigger: { trigger: ".hero", start: "top top", end: "+=60%", pin: true, scrub: lite ? .5 : 1, anticipatePin: 1 },
+  });
+  tl.to(".hero-logo", { scale: .55, opacity: 0, ...(lite ? {} : { filter: "blur(10px)" }), ease: "power2.in", duration: .8 }, 0)
     .to(".hero-logo .lg-ap", { rotation: 300, svgOrigin: AP_ORIGIN, ease: "none" }, 0)
-    .to(".hero-sub", { letterSpacing: "1.2em", opacity: 0, ease: "power2.in" }, 0)
+    .to(".hero-sub", { letterSpacing: "1.2em", opacity: 0, ease: "power2.in", duration: .7 }, 0)
     .to(".scroll-hint", { opacity: 0, duration: .2 }, 0);
   $$(".hp").forEach((el) => {
     const r = el.getBoundingClientRect();
     const dx = r.left + r.width / 2 - innerWidth / 2;
     const dy = r.top + r.height / 2 - innerHeight / 2;
     const d = +el.dataset.depth;
-    tl.to($(".hp-in", el), { x: dx * (1.2 + d), y: dy * (1.2 + d), scale: 2.2 + d * 1.6, ease: "power2.in" }, 0)
+    tl.to($(".hp-in", el), { x: dx * (.5 + d * .6), y: dy * (.5 + d * .6), scale: 1.7 + d * .9, ease: "power2.in" }, 0)
       .to($(".hp-in", el), { opacity: 0, ease: "power1.in", duration: .4 }, .6);
   });
 }
 
 function aboutIn(sec: HTMLElement) {
   const title = new SplitText($(".about-title", sec), { type: "words,chars", mask: "chars" });
-  const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: "top 70%" } });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: "top 85%" } });
   const photo = $(".about-photo-in", sec);
   if (photo) {
-    tl.from(photo, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut" })
-      .from($("img", photo), { scale: 1.35, duration: 1.8, ease: "expo.out" }, "<.3");
+    tl.from(photo, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.3, ease: "expo.out" })
+      .from($("img", photo), { scale: 1.35, duration: 1.8, ease: "expo.out" }, "<");
   }
-  tl.from(title.chars, { yPercent: 110, rotation: 8, duration: 1, stagger: .035, ease: "expo.out" }, photo ? "<-.6" : 0)
+  tl.from(title.chars, { yPercent: 110, rotation: 8, duration: 1, stagger: .035, ease: "expo.out" }, photo ? "<.15" : 0)
     .from($(".about-line", sec), { scaleX: 0, duration: 1.2, ease: "expo.inOut" }, "<.3")
     .from($$(".about-hi, .about-list li", sec), { y: 30, opacity: 0, duration: .9, stagger: .09, ease: "power3.out" }, "<.4");
   const tag = $(".about-tag", sec);
@@ -443,7 +462,6 @@ function chapterPinned(ch: Chapter) {
   const sec = $(`[data-key="${ch.key}"]`);
   const collage = $(".collage", sec);
   const tiles = $$(".tile", sec);
-  const ins = tiles.map((t) => $(".tile-in", t));
   const imgs = tiles.map((t) => $("img", t));
   const W = () => collage.offsetWidth, H = () => collage.offsetHeight;
   const centre = (i: number) => {
@@ -461,42 +479,13 @@ function chapterPinned(ch: Chapter) {
     },
   });
 
-  switch (ch.fx) {
-    case "pile": // a stack of prints deals out, developing from black and white
-      tiles.forEach((t, i) => {
-        tl.fromTo(t,
-          { x: () => (.5 - centre(i).x) * W(), y: () => (.5 - centre(i).y) * H(), rotation: () => rnd(-24, 24), scale: .55, zIndex: 10 + tiles.length - i },
-          { x: 0, y: 0, rotation: 0, scale: 1, duration: 1 }, i * .1);
-        tl.fromTo(imgs[i], { filter: "grayscale(1) brightness(.35) contrast(1.3)" }, { filter: "grayscale(0) brightness(1) contrast(1)", duration: .9, ease: "none" }, i * .1 + .3);
-      });
-      break;
-    case "toss": // thrown up like caps, landing in their places
-      tiles.forEach((t) => {
-        tl.fromTo(t,
-          { y: () => innerHeight * rnd(.85, 1.3), x: () => rnd(-180, 180), rotation: () => rnd(-80, 80), scale: .75 },
-          { y: 0, x: 0, rotation: 0, scale: 1, duration: 1, ease: "back.out(1.1)" }, rnd(0, .5));
-      });
-      break;
-    case "iris": // soft circular openings
-      gsap.utils.shuffle(tiles.map((_, i) => i)).forEach((i, k) => {
-        tl.fromTo(ins[i], { clipPath: "circle(0% at 50% 50%)", scale: 1.25 }, { clipPath: "circle(75% at 50% 50%)", scale: 1, duration: 1, ease: "power2.inOut" }, k * .16);
-      });
-      break;
-    case "flash": // each frame pops with a camera flash
-      tiles.forEach((t, i) => {
-        tl.fromTo(t, { autoAlpha: 0, scale: 1.14 }, { autoAlpha: 1, scale: 1, duration: .25, ease: "power4.out" }, i * .22)
-          .fromTo($(".tile-flash", t), { opacity: 1 }, { opacity: 0, duration: .5, ease: "power2.out" }, i * .22 + .02);
-      });
-      break;
-    case "serve": // plates slide in from both sides of the table
-      tiles.forEach((t, i) => {
-        const left = centre(i).x < .5;
-        tl.fromTo(t,
-          { x: () => (left ? -1 : 1) * innerWidth * .75, rotation: () => (left ? -1 : 1) * rnd(18, 32), scale: .85 },
-          { x: 0, rotation: 0, scale: 1, duration: 1, ease: "power4.out" }, i * .14);
-      });
-      break;
-  }
+  // a stack of prints deals out, developing from black and white (the same for every gallery)
+  tiles.forEach((t, i) => {
+    tl.fromTo(t,
+      { x: () => (.5 - centre(i).x) * W(), y: () => (.5 - centre(i).y) * H(), rotation: () => rnd(-24, 24), scale: .55, zIndex: 10 + tiles.length - i },
+      { x: 0, y: 0, rotation: 0, scale: 1, duration: 1 }, i * .1);
+    tl.fromTo(imgs[i], { filter: "grayscale(1) brightness(.35) contrast(1.3)" }, { filter: "grayscale(0) brightness(1) contrast(1)", duration: .9, ease: "none" }, i * .1 + .3);
+  });
   tl.to({}, { duration: .35 }); // hold the finished collage for a moment
 }
 
@@ -544,6 +533,18 @@ function kindIn(sec: HTMLElement, desktop: boolean) {
       onRelease() { this.target.classList.remove("is-dragging"); gsap.to(this.target, { scale: 1, rotation: gsap.utils.random(-4, 4), duration: .6, ease: "elastic.out(1, .5)" }); },
     });
   }
+}
+
+function brandsIn(sec: HTMLElement) {
+  const title = $(".brands-title", sec);
+  if (title) {
+    const split = new SplitText(title, { type: "words,chars", mask: "chars" });
+    gsap.from(split.chars, { yPercent: 110, duration: 1, stagger: .025, ease: "expo.out", scrollTrigger: { trigger: sec, start: "top 80%" } });
+  }
+  gsap.from($$(".brands-grid img", sec), {
+    y: 40, opacity: 0, duration: .9, stagger: .07, ease: "expo.out",
+    scrollTrigger: { trigger: $(".brands-grid", sec), start: "top 85%" },
+  });
 }
 
 function textIn(sec: HTMLElement) {

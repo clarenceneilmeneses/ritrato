@@ -44,7 +44,7 @@ for (const s of sections) {
 sql += `end
 $seed$;
 
--- check: expect 8 sections and 36 photos
+-- check: expect ${sections.length} sections and ${sections.reduce((n, s) => n + s.photos.length, 0)} photos
 select (select count(*) from public.sections) as sections, (select count(*) from public.photos) as photos;
 `;
 

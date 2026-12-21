@@ -28,7 +28,8 @@ Import the repo. Vite is detected automatically. Add the two `VITE_SUPABASE_*` v
 `vercel.json` makes `/admin` open the admin.
 
 ## How things work
-- **Sections** (`sections` table) are the page from top to bottom: About, Scrolling words, Gallery, Testimonials, Text. They can be added, hidden, reordered and deleted in the admin. The hero and the closing "Book a shoot" part are always there; their text lives in the `site` row.
+- **Sections** (`sections` table) are the page from top to bottom: About, Brands, Scrolling words, Gallery, Testimonials, Text. They can be added, hidden, reordered and deleted in the admin. The hero and the closing "Book a shoot" part are always there; their text lives in the `site` row.
 - **Galleries**: the five original galleries keep the exact layout from the PDF (`photos.box`). Once their photos are changed, they switch to the automatic layout (`src/shared/layout.ts`): when the first and last photos are portrait, they become tall photos on each side, and the rest fill justified rows in between. A gallery too tall for one screen shows its photos one by one instead of pinning.
 - **Uploads** are shrunk in the browser (longest side 2200 px, WebP, or JPEG on Safari) and stored in the `media` bucket. The original 36 photos ship with the site in `public/img`.
+- **Brands**: logos are a section's photos. The admin trims each upload and turns it white on transparent (`prepareLogo` in `src/admin/api.ts`).
 - `npm run seed-sql` regenerates `supabase/seed.sql` from `src/shared/defaults.json`.

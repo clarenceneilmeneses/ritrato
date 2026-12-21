@@ -128,5 +128,53 @@ export async function uploadImage(file: File, folder: string): Promise<Pic & { s
   return { url, width, height, storage_path };
 }
 
+/**
+ * Makes any logo fit the black page: drops a plain background, turns the logo
+ * white and trims the empty space around it.
+ */
+export async function prepareLogo(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) throw new Error(`${file.name} is not a picture`);
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+  const img = ctx.getImageData(0, 0, w, h), d = img.data;
+  const luma = (i: number) => .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
+
+  // the background to measure against: the corner's shade, or for a see-through file the opposite of the logo's own
+  let bg = luma(0);
+  if (d[3] < 128) {
+    let sum = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { sum += luma(i); n++; }
+    bg = n && sum / n < 128 ? 255 : 0;
+  }
+  const NOISE = 14; // compression speckle in "plain" backgrounds
+  const strength = (i: number) => Math.max(0, Math.abs(luma(i) - bg) - NOISE) * (d[i + 3] / 255);
+  let peak = 1;
+  for (let i = 0; i < d.length; i += 4) peak = Math.max(peak, strength(i));
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = (strength(i) / peak) * 255;
+    d[i] = d[i + 1] = d[i + 2] = 255;
+    d[i + 3] = a;
+    if (a > 40) {
+      const x = (i / 4) % w, y = Math.floor(i / 4 / w);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+  }
+  if (x1 < 0) throw new Error(`Could not find a logo in ${file.name}`);
+  canvas.width = x1 - x0 + 1;
+  canvas.height = y1 - y0 + 1;
+  ctx.putImageData(img, -x0, -y0);
+  const blob = await toBlob(canvas, "image/png", 1);
+  if (!blob) throw new Error(`Could not read ${file.name}`);
+  return new File([blob], file.name.replace(/\.\w+$/, "") + ".png", { type: "image/png" });
+}
+
 const toBlob = (c: HTMLCanvasElement, type: string, q: number) =>
   new Promise<Blob | null>((r) => c.toBlob(r, type, q));

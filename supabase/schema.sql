@@ -7,7 +7,7 @@
 --
 -- Tables
 --   site      one row of settings (hero, booking text, contact, SEO)
---   sections  the page, in order: about, marquee, galleries, testimonials, text
+--   sections  the page, in order: about, marquee, galleries, testimonials, text, brands
 --   photos    gallery photos (files live in the "media" storage bucket, or in
 --             the site's own /img folder for the photos it shipped with)
 --   admins    the accounts allowed to edit
@@ -27,7 +27,7 @@ create table if not exists public.site (
 
 create table if not exists public.sections (
   id uuid primary key default gen_random_uuid(),
-  type text not null check (type in ('about', 'marquee', 'gallery', 'testimonials', 'text')),
+  type text not null check (type in ('about', 'marquee', 'gallery', 'testimonials', 'text', 'brands')),
   position int not null default 0,
   visible boolean not null default true,
   content jsonb not null default '{}'::jsonb,
