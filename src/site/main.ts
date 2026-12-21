@@ -495,11 +495,13 @@ function heroLens() {
     ScrollTrigger.create({ trigger: first, start: "top top", end: `+=${LENS_OUT * 100}%`, pin: true, anticipatePin: 1 });
   }
 
-  let W = 0, H = 0, from = { x: 0, y: 0, r: 0 }, to = { x: 0, y: 0, r: 0 };
+  let W = 0, H = 0, to = { x: 0, y: 0, r: 0 };
   const measure = () => {
     const dpr = Math.min(devicePixelRatio || 1, 3); // as sharp as the logo it stands in for
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    // the exact size it is drawn for: a CSS width of 100% stops at the scrollbar and would squeeze it sideways
+    cv.style.width = W + "px";
     cv.style.height = H + "px";
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     to = { x: W / 2, y: H / 2, r: 0 };
@@ -510,31 +512,27 @@ function heroLens() {
     }
     to.r = Math.hypot(Math.max(to.x, W - to.x), Math.max(to.y, H - to.y)) * 1.03; // reaches the farthest corner
   };
-  // the logo leans a little towards the mouse, so the lens has to lean with it
-  const centre = $(".hero-center");
-  const lean = () => ({ x: +gsap.getProperty(centre, "x"), y: +gsap.getProperty(centre, "y") });
-  const measureLogo = () => {
-    const b = ap.getBoundingClientRect(), l = lean();
-    from = { x: b.left + b.width / 2 - l.x, y: b.top + b.height / 2 - l.y, r: Math.min(b.width, b.height) / 2 };
+  // Where the logo's own "o" is right now. Read live, never remembered: the logo grows back to full
+  // size and leans towards the mouse as you return, and the lens has to land on it wherever it is.
+  const spot = () => {
+    const b = ap.getBoundingClientRect();
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: Math.min(b.width, b.height) / 2 };
   };
 
   const between = (p: number, a: number, b: number) => gsap.utils.clamp(0, 1, (p - a) / (b - a));
   const zoomEase = gsap.parseEase("power1.inOut"), openEase = gsap.parseEase("power1.in");
   const SHUT = LENS_IN / (LENS_IN + LENS_OUT);
-  let was = 0;
 
   const draw = (p: number) => {
-    if (was === 0 && p > 0) measureLogo();
-    was = p;
     root.classList.toggle("lens-shut", p < SHUT - .02);
     gsap.set(ap, { opacity: p > 0 ? 0 : 1 });
     g.clearRect(0, 0, W, H);
     if (p <= 0 || p >= .995) return;
 
     const z = zoomEase(between(p, 0, SHUT - .05));
+    const from = spot();
     const R = from.r * Math.pow(to.r / from.r, z);
-    const l = lean(), fx = from.x + l.x, fy = from.y + l.y;
-    const x = fx + (to.x - fx) * z, y = fy + (to.y - fy) * z;
+    const x = from.x + (to.x - from.x) * z, y = from.y + (to.y - from.y) * z;
     // the opening: as in the logo, closing down, then past the corners of the screen
     const hole = p < SHUT
       ? R * AP_HOLE * (1 - between(p, SHUT * .35, SHUT - .05))
@@ -613,7 +611,7 @@ function heroLens() {
   let seen = "";
   const follow = () => {
     if (at.p <= 0 || at.p >= SHUT) return;
-    const l = lean(), now = l.x.toFixed(1) + l.y.toFixed(1);
+    const o = spot(), now = `${o.x.toFixed(2)} ${o.y.toFixed(2)} ${o.r.toFixed(2)}`;
     if (now !== seen) { seen = now; draw(at.p); }
   };
   gsap.ticker.add(follow);
@@ -678,7 +676,7 @@ function chapterPinned(ch: Chapter) {
 function chapterStrip(ch: Chapter) {
   const sec = $(`[data-key="${ch.key}"]`);
   const row = $(".strip-row", sec), title = $(".strip-title", sec);
-  const travel = () => Math.max(0, row.scrollWidth - innerWidth);
+  const travel = () => Math.max(0, row.scrollWidth - sec.clientWidth);
   const tl = gsap.timeline({
     defaults: { ease: "none", duration: 1 },
     scrollTrigger: {
