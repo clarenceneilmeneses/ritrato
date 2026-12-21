@@ -9,6 +9,7 @@ export function mergeSite(saved: Partial<SiteContent> | null | undefined): SiteC
   const d = DEFAULT_CONTENT.site;
   const s = saved || {};
   return {
+    work: { ...d.work, ...(s.work || {}) },
     hero: { ...d.hero, ...(s.hero || {}) },
     cta: { ...d.cta, ...(s.cta || {}) },
     contact: { ...d.contact, ...(s.contact || {}) },

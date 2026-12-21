@@ -4,7 +4,7 @@ import { Icon } from "./icons";
 import { Area, CollagePreview, DropZone, Field, IconBtn, ListEditor, SaveBar, Text, move, pickFile, toast } from "./ui";
 import type {
   AboutContent, Content, GalleryContent, MarqueeContent, Photo, Pic, Section, SiteContent,
-  TestimonialsContent, TextContent,
+  TestimonialsContent, TextContent, WorkStyle,
 } from "../shared/types";
 
 export interface EditorProps {
@@ -96,6 +96,35 @@ export function HeroEditor(p: EditorProps) {
         </div>
         {!all.length && <p className="muted">Add photos to a gallery first. The hero picks from them.</p>}
       </Card>
+      {bar}
+    </Panel>
+  );
+}
+
+const WORK_STYLES: { value: WorkStyle; label: string; hint: string }[] = [
+  { value: "collage", label: "Collage", hint: "All photos on one screen, dealt out like a stack of prints." },
+  { value: "sideways", label: "Sideways", hint: "One row of bigger, uncropped photos that slides past a huge title as people scroll." },
+];
+
+export function GalleryStyleEditor(p: EditorProps) {
+  const { draft, setDraft, bar } = useSiteDraft(p);
+  return (
+    <Panel title="Gallery style" intro="How all the galleries look on the site. Switch any time; the photos and their order stay the same.">
+      <div className="style-grid">
+        {WORK_STYLES.map((s) => {
+          const on = draft.work.style === s.value;
+          return (
+            <div key={s.value} className={`style-choice ${on ? "on" : ""}`}>
+              <button type="button" aria-pressed={on} onClick={() => setDraft({ ...draft, work: { style: s.value } })}>
+                <span className={`style-art ${s.value}`} aria-hidden="true"><i /><i /><i /><i /><i /></span>
+                <strong>{s.label}{on && <em>Selected</em>}</strong>
+                <small>{s.hint}</small>
+              </button>
+              <a href={`/?works=${s.value}`} target="_blank" rel="noopener">Preview without changing the site ↗</a>
+            </div>
+          );
+        })}
+      </div>
       {bar}
     </Panel>
   );

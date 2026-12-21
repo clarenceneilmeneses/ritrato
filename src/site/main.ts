@@ -49,6 +49,7 @@ interface Chapter {
 }
 let CHAPTERS: Chapter[] = [];
 let TOTAL_FRAMES = 0;
+let sideways = false; // the "Gallery style" picked in the admin
 let CONTACT = { email: "", instagram: "", facebook: "", phone: "" };
 const chapterByKey = (k: string) => CHAPTERS.find((c) => c.key === k)!;
 
@@ -56,6 +57,8 @@ const chapterByKey = (k: string) => CHAPTERS.find((c) => c.key === k)!;
 function render(content: Content) {
   const { site, sections } = content;
   CONTACT = site.contact;
+  // ?works=sideways or ?works=collage previews a style without changing the site
+  sideways = (new URLSearchParams(location.search).get("works") ?? site.work.style) === "sideways";
 
   document.title = site.seo.title;
   $('meta[name="description"]')?.setAttribute("content", site.seo.description);
@@ -130,6 +133,16 @@ function renderGallery(s: Section<GalleryContent>, index: number, id: string) {
     items: photos.map((p, i) => ({ url: p.url, w: p.width, h: p.height, box: layout.boxes[i], alt: p.alt || `${c.title} photo ${i + 1}` })),
   };
   CHAPTERS.push(ch);
+  if (sideways) {
+    const row = ch.items.map((it, i) => `<a class="tile" href="${esc(it.url)}" data-ch="${s.id}" data-i="${i}"
+      style="--ar:${(it.w && it.h ? it.w / it.h : 1.5).toFixed(4)}"
+      aria-label="${esc(c.title)} photo ${i + 1} of ${ch.items.length}, open larger">
+      <div class="tile-in"><img src="${esc(it.url)}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"></div></a>`).join("");
+    return `<section class="chapter strip" id="${id}" data-key="${s.id}" data-hud="${esc(c.title)}">
+      <h2 class="strip-title">${esc(c.title)}</h2>
+      <div class="strip-row">${row}</div>
+    </section>`;
+  }
   const tiles = ch.items.map((it, i) => {
     const [x, y, bw, bh] = it.box;
     return `<a class="tile${it.w / it.h > 1.2 ? " is-wide" : ""}" href="${esc(it.url)}" data-ch="${s.id}" data-i="${i}"
@@ -388,11 +401,12 @@ function initScroll() {
     motion: "(prefers-reduced-motion: no-preference)",
   }, (ctx) => {
     const { desktop, motion } = ctx.conditions as Record<string, boolean>;
+    const undo: (() => void)[] = [];
     if (motion) {
       heroTunnel();
       heroLens();
       $$(".about").forEach(aboutIn);
-      CHAPTERS.forEach((ch) => (desktop && ch.fits ? chapterPinned(ch) : chapterReveal(ch)));
+      CHAPTERS.forEach((ch) => (sideways ? undo.push(chapterStrip(ch)) : desktop && ch.fits ? chapterPinned(ch) : chapterReveal(ch)));
       $$(".kind").forEach((k) => kindIn(k, desktop));
       $$(".brands").forEach(brandsIn);
       $$(".textblock").forEach(textIn);
@@ -400,8 +414,10 @@ function initScroll() {
       // the nav aperture turns as you scroll
       ScrollTrigger.create({ start: 0, end: "max", onUpdate: (s) => gsap.set(".nav-logo .lg-ap", { rotation: s.scroll() * .25, svgOrigin: AP_ORIGIN }) });
     }
+    return () => undo.forEach((fn) => fn());
   });
   ScrollTrigger.refresh();
+  if (new URLSearchParams(location.search).has("works") && $("#work")) scrollToTarget("#work"); // preview links go straight to the galleries
 }
 
 function heroMouse() {
@@ -611,6 +627,37 @@ function chapterPinned(ch: Chapter) {
     tl.fromTo(imgs[i], { filter: "grayscale(1) brightness(.35) contrast(1.3)" }, { filter: "grayscale(0) brightness(1) contrast(1)", duration: .9, ease: "none" }, i * .1 + .3);
   });
   tl.to({}, { duration: .35 }); // hold the finished collage for a moment
+}
+
+/* ------------- sideways style: scrolling down slides one row of photos past a huge title ---- */
+function chapterStrip(ch: Chapter) {
+  const sec = $(`[data-key="${ch.key}"]`);
+  const row = $(".strip-row", sec), title = $(".strip-title", sec);
+  const travel = () => Math.max(0, row.scrollWidth - innerWidth);
+  const tl = gsap.timeline({
+    defaults: { ease: "none", duration: 1 },
+    scrollTrigger: {
+      trigger: sec, start: "top top", end: () => "+=" + Math.max(travel(), innerHeight * .4),
+      pin: true, scrub: lite ? .4 : .8, anticipatePin: 1, invalidateOnRefresh: true,
+    },
+  });
+  tl.fromTo(row, { x: 0 }, { x: () => -travel() }, 0)
+    // the title drifts at its own pace, and always ends with its last letters on screen
+    .fromTo(title, { x: () => innerWidth * .22 }, { x: () => Math.min(-innerWidth * .04, innerWidth * .92 - title.scrollWidth) }, 0);
+  gsap.from($$(".tile-in", sec).slice(0, 5), {
+    y: 90, opacity: 0, duration: 1.1, stagger: .08, ease: "expo.out",
+    scrollTrigger: { trigger: sec, start: "top 65%" },
+  });
+  // tabbing to a photo that is still off to the side brings it into view
+  const st = tl.scrollTrigger!;
+  const onFocus = (e: FocusEvent) => {
+    const t = (e.target as Element).closest<HTMLElement>(".tile");
+    if (!t?.matches(":focus-visible") || !travel()) return;
+    const want = gsap.utils.clamp(0, 1, (t.offsetLeft + t.offsetWidth / 2 - innerWidth / 2) / travel());
+    scrollToTarget(st.start + want * (st.end - st.start));
+  };
+  sec.addEventListener("focusin", onFocus);
+  return () => sec.removeEventListener("focusin", onFocus);
 }
 
 /* ------------- chapters on phones, or too tall to pin: reveal per photo ---- */

@@ -5,14 +5,14 @@ import { supabase } from "../shared/supabase";
 import { Toasts, toast } from "./ui";
 import { Icon, type IconName } from "./icons";
 import {
-  AboutEditor, BookingEditor, GalleryEditor, HeroEditor, MarqueeEditor, SeoEditor, TestimonialsEditor, TextEditor,
+  AboutEditor, BookingEditor, GalleryEditor, GalleryStyleEditor, HeroEditor, MarqueeEditor, SeoEditor, TestimonialsEditor, TextEditor,
   type EditorProps,
 } from "./editors";
 import type {
   AboutContent, BrandsContent, Content, GalleryContent, Section, SectionContent, SectionType, TestimonialsContent, TextContent,
 } from "../shared/types";
 
-type View = "hero" | "booking" | "seo" | "sections" | `s:${string}`;
+type View = "hero" | "style" | "booking" | "seo" | "sections" | `s:${string}`;
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -156,6 +156,7 @@ const ADDABLE: SectionType[] = ["gallery", "brands", "text", "testimonials", "ab
 const NAV: { view: View | "sections"; label: string; icon: IconName }[] = [
   { view: "hero", label: "Hero", icon: "image" },
   { view: "sections", label: "Page sections", icon: "layers" },
+  { view: "style", label: "Gallery style", icon: "grid" },
   { view: "booking", label: "Booking & contact", icon: "mail" },
   { view: "seo", label: "Search & sharing", icon: "search" },
 ];
@@ -362,6 +363,7 @@ function Dashboard({ session }: { session: Session }) {
   const props: EditorProps = { data, reload, setDirty };
   let editor: React.ReactNode = null;
   if (view === "hero") editor = <HeroEditor {...props} />;
+  else if (view === "style") editor = <GalleryStyleEditor {...props} />;
   else if (view === "booking") editor = <BookingEditor {...props} />;
   else if (view === "seo") editor = <SeoEditor {...props} />;
   else if (view === "sections" || !current) {

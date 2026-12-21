@@ -181,6 +181,18 @@ body.past-hero .nav { opacity: 1; transform: none; pointer-events: auto; }
   .tile.is-wide .tile-in { aspect-ratio: 3 / 2; }
 }
 
+/* ---------------- galleries, sideways style ---------------- */
+.strip { --h: min(60vh, 46vw); --h: min(60svh, 46vw); min-height: 100vh; min-height: 100svh; padding: 0; overflow: clip; }
+.strip-title { position: absolute; left: 0; top: clamp(4.5rem, 10vh, 6.5rem); margin: 0; white-space: nowrap; font-weight: 800; font-size: min(17vw, 34vh); line-height: .9; letter-spacing: -.03em; color: #4a4a4a; will-change: transform; }
+.strip-row { position: relative; display: flex; align-items: center; gap: clamp(1rem, 3vw, 3rem); width: max-content; padding: 13vh clamp(1.2rem, 6vw, 6rem) 0; will-change: transform; }
+.strip .tile { position: relative; flex: none; padding: 0; width: min(82vw, calc(var(--h) * var(--ar))) !important; height: auto !important; aspect-ratio: var(--ar); }
+.strip .tile-in { aspect-ratio: auto; height: 100%; }
+@media (max-width: 760px) {
+  .strip { --h: 56vh; --h: 56svh; }
+  .strip-title { font-size: 25vw; top: 14vh; }
+}
+@media (prefers-reduced-motion: reduce) { .strip { overflow-x: auto; } }
+
 /* ---------------- testimonials ---------------- */
 .kind { position: relative; padding: clamp(6rem, 14vh, 9rem) var(--pad) clamp(5rem, 12vh, 8rem); overflow: hidden; }
 .kind-head { max-width: 1400px; margin: 0 auto clamp(2rem, 5vw, 4rem); display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
