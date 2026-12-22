@@ -68,9 +68,31 @@ const srcset = (p: { url: string; w: number; h: number }, sizes: string) =>
     ? ` srcset="${esc(light(p.url))} ${Math.round(p.w * Math.min(1, 1100 / Math.max(p.w, p.h)))}w, ${esc(p.url)} ${p.w}w" sizes="${sizes}"`
     : "";
 
+/** ?preview=equipment shows the section with sample gear, so its look can be judged before Max sends
+ *  his real list. Only that link shows it, and his own list wins as soon as there is one. */
+const previewGear = new URLSearchParams(location.search).get("preview") === "equipment";
+const SAMPLE_GEAR: EquipmentContent = {
+  title: "Equipment",
+  groups: [
+    { name: "Cameras", items: ["Sony A7 IV", "Sony A7 III"] },
+    { name: "Lenses", items: ["35mm f/1.4", "85mm f/1.8", "24-70mm f/2.8", "70-200mm f/2.8"] },
+    { name: "Lighting", items: ["Godox AD200 Pro", "Godox V1 flash", "Softbox and reflectors"] },
+    { name: "Others", items: ["DJI Mini 4 Pro drone", "DJI RS 3 gimbal"] },
+  ],
+};
+function withSampleGear(sections: Section[]): Section[] {
+  const own = sections.find((s) => s.type === "equipment");
+  if (own && (own.content as EquipmentContent).groups?.some((g) => g.items.some((i) => i.trim()))) return sections;
+  if (own) return sections.map((s) => (s === own ? { ...s, content: { ...SAMPLE_GEAR, title: (s.content as EquipmentContent).title } } : s));
+  const at = sections.findIndex((s) => s.type === "testimonials");
+  const sample: Section = { id: "sample-gear", type: "equipment", position: 0, visible: true, content: SAMPLE_GEAR, photos: [] };
+  return at < 0 ? [...sections, sample] : [...sections.slice(0, at), sample, ...sections.slice(at)];
+}
+
 /* ============================================================ render == */
 function render(content: Content) {
-  const { site, sections } = content;
+  const { site } = content;
+  const sections = previewGear ? withSampleGear(content.sections) : content.sections;
   CONTACT = site.contact;
   // ?works=sideways or ?works=collage previews a style without changing the site
   sideways = (new URLSearchParams(location.search).get("works") ?? site.work.style) === "sideways";
@@ -475,6 +497,7 @@ function initScroll() {
   });
   ScrollTrigger.refresh();
   if (new URLSearchParams(location.search).has("works") && $("#work")) scrollToTarget("#work"); // preview links go straight to the galleries
+  if (previewGear && $("#equipment")) scrollToTarget("#equipment");
   // a shared album link: the album opens over the page, and closing it leaves you at the covers
   if (sideways && sharedAlbum && CHAPTERS.some((c) => "#album-" + c.slug === sharedAlbum)) {
     if (lenis) lenis.scrollTo("#work", { immediate: true });
