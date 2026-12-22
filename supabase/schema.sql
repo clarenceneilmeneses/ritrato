@@ -27,7 +27,7 @@ create table if not exists public.site (
 
 create table if not exists public.sections (
   id uuid primary key default gen_random_uuid(),
-  type text not null check (type in ('about', 'marquee', 'gallery', 'testimonials', 'text', 'brands')),
+  type text not null check (type in ('about', 'marquee', 'gallery', 'testimonials', 'text', 'brands', 'equipment')),
   position int not null default 0,
   visible boolean not null default true,
   content jsonb not null default '{}'::jsonb,

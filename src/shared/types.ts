@@ -1,4 +1,4 @@
-export type SectionType = "about" | "marquee" | "gallery" | "testimonials" | "text" | "brands";
+export type SectionType = "about" | "marquee" | "gallery" | "testimonials" | "text" | "brands" | "equipment";
 
 /** A picture with its pixel size, so layouts can be worked out before it loads. */
 export interface Pic {
@@ -51,6 +51,11 @@ export interface GalleryContent {
 export interface BrandsContent {
   title: string;
 }
+/** What he shoots with. The section stays off the page until at least one item is filled in. */
+export interface EquipmentContent {
+  title: string;
+  groups: { name: string; items: string[] }[];
+}
 export interface Testimonial {
   name: string;
   quote: string;
@@ -66,7 +71,7 @@ export interface TextContent {
   body: string;
 }
 
-export type SectionContent = AboutContent | MarqueeContent | GalleryContent | TestimonialsContent | TextContent | BrandsContent;
+export type SectionContent = AboutContent | MarqueeContent | GalleryContent | TestimonialsContent | TextContent | BrandsContent | EquipmentContent;
 
 export interface Section<C = SectionContent> {
   id: string;

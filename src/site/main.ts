@@ -13,7 +13,7 @@ import Lenis from "lenis";
 import { coverOf, loadContent } from "../shared/content";
 import { collageLayout } from "../shared/layout";
 import type {
-  AboutContent, Box, BrandsContent, Content, GalleryContent, Pic, Section,
+  AboutContent, Box, BrandsContent, Content, EquipmentContent, GalleryContent, Pic, Section,
   TestimonialsContent, TextContent,
 } from "../shared/types";
 
@@ -100,6 +100,7 @@ function render(content: Content) {
       case "testimonials": return renderTestimonials(s as Section<TestimonialsContent>, anchor("kind-words", "kind-" + s.id.slice(0, 6)));
       case "text": return renderText(s as Section<TextContent>, "t-" + s.id.slice(0, 6));
       case "brands": return renderBrands(s as Section<BrandsContent>, anchor("brands", "brands-" + s.id.slice(0, 6)));
+      case "equipment": return renderEquipment(s as Section<EquipmentContent>, anchor("equipment", "equipment-" + s.id.slice(0, 6)));
       default: return "";
     }
   });
@@ -221,6 +222,20 @@ function renderBrands(s: Section<BrandsContent>, id: string) {
   return `<section class="brands" id="${id}" data-hud="${esc(s.content.title)}">
     ${s.content.title ? `<h2 class="brands-title">${esc(s.content.title)}</h2>` : ""}
     <ul class="brands-grid">${logos}</ul>
+  </section>`;
+}
+
+function renderEquipment(s: Section<EquipmentContent>, id: string) {
+  const groups = (s.content.groups || [])
+    .map((g) => ({ name: g.name.trim(), items: g.items.map((i) => i.trim()).filter(Boolean) }))
+    .filter((g) => g.items.length);
+  if (!groups.length) return "";
+  return `<section class="gear" id="${id}" data-hud="${esc(s.content.title)}">
+    ${s.content.title ? `<h2 class="gear-title">${esc(s.content.title)}</h2>` : ""}
+    ${groups.map((g) => `<div class="gear-group${g.name ? "" : " no-name"}">
+      ${g.name ? `<h3>${esc(g.name)}</h3>` : ""}
+      <ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
+    </div>`).join("")}
   </section>`;
 }
 
@@ -450,6 +465,7 @@ function initScroll() {
       else CHAPTERS.forEach((ch) => (desktop && ch.fits ? chapterPinned(ch) : chapterReveal(ch)));
       $$(".kind").forEach((k) => kindIn(k, desktop));
       $$(".brands").forEach(brandsIn);
+      $$(".gear").forEach(gearIn);
       $$(".textblock").forEach(textIn);
       bookIn();
       // the nav aperture turns as you scroll
@@ -824,6 +840,17 @@ function brandsIn(sec: HTMLElement) {
   gsap.from($$(".brands-grid img", sec), {
     y: 40, opacity: 0, duration: .9, stagger: .07, ease: "expo.out",
     scrollTrigger: { trigger: $(".brands-grid", sec), start: "top 85%" },
+  });
+}
+
+function gearIn(sec: HTMLElement) {
+  const title = $(".gear-title", sec);
+  if (title) {
+    const split = new SplitText(title, { type: "words,chars", mask: "chars" });
+    gsap.from(split.chars, { yPercent: 110, duration: 1, stagger: .025, ease: "expo.out", scrollTrigger: { trigger: sec, start: "top 80%" } });
+  }
+  $$(".gear-group", sec).forEach((g) => {
+    gsap.from($$("h3, li", g), { y: 36, opacity: 0, duration: .9, stagger: .06, ease: "expo.out", scrollTrigger: { trigger: g, start: "top 88%" } });
   });
 }
 

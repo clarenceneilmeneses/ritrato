@@ -5,11 +5,11 @@ import { supabase } from "../shared/supabase";
 import { Toasts, toast } from "./ui";
 import { Icon, type IconName } from "./icons";
 import {
-  AboutEditor, BookingEditor, GalleryEditor, GalleryStyleEditor, HeroEditor, MarqueeEditor, SeoEditor, TestimonialsEditor, TextEditor,
+  AboutEditor, BookingEditor, EquipmentEditor, GalleryEditor, GalleryStyleEditor, HeroEditor, MarqueeEditor, SeoEditor, TestimonialsEditor, TextEditor,
   type EditorProps,
 } from "./editors";
 import type {
-  AboutContent, BrandsContent, Content, GalleryContent, Section, SectionContent, SectionType, TestimonialsContent, TextContent,
+  AboutContent, BrandsContent, EquipmentContent, Content, GalleryContent, Section, SectionContent, SectionType, TestimonialsContent, TextContent,
 } from "../shared/types";
 
 type View = "hero" | "style" | "booking" | "seo" | "sections" | `s:${string}`;
@@ -143,15 +143,16 @@ const NEW_CONTENT: Record<SectionType, () => SectionContent> = {
   about: () => ({ title: "Who am I?", intro: "", bullets: [], tag: "", photo: null } as AboutContent),
   marquee: () => ({ words: [] }),
   brands: () => ({ title: "Worked with" } as BrandsContent),
+  equipment: () => ({ title: "Equipment", groups: ["Cameras", "Lenses", "Lighting", "Others"].map((name) => ({ name, items: [] })) } as EquipmentContent),
 };
 const TYPE_LABEL: Record<SectionType, string> = {
-  gallery: "Gallery", testimonials: "Testimonials", text: "Text", about: "About", marquee: "Scrolling words", brands: "Brands",
+  gallery: "Gallery", testimonials: "Testimonials", text: "Text", about: "About", marquee: "Scrolling words", brands: "Brands", equipment: "Equipment",
 };
-const TYPE_ICON: Record<SectionType, IconName> = { gallery: "grid", testimonials: "quote", text: "text", about: "user", marquee: "marquee", brands: "layers" };
+const TYPE_ICON: Record<SectionType, IconName> = { gallery: "grid", testimonials: "quote", text: "text", about: "user", marquee: "marquee", brands: "layers", equipment: "camera" };
 const TYPE_HINT: Partial<Record<SectionType, string>> = {
-  gallery: "A collage of photos", text: "A heading and paragraphs", testimonials: "Client reviews as cards", about: "Photo and a short bio", brands: "Logos of clients",
+  gallery: "A collage of photos", text: "A heading and paragraphs", testimonials: "Client reviews as cards", about: "Photo and a short bio", brands: "Logos of clients", equipment: "Cameras, lenses, lights",
 };
-const ADDABLE: SectionType[] = ["gallery", "brands", "text", "testimonials", "about"];
+const ADDABLE: SectionType[] = ["gallery", "brands", "equipment", "text", "testimonials", "about"];
 /** The sidebar, in the order things appear on the site. "sections" opens the page sections. */
 const NAV: { view: View | "sections"; label: string; icon: IconName }[] = [
   { view: "hero", label: "Hero", icon: "image" },
@@ -381,7 +382,7 @@ function Dashboard({ session }: { session: Session }) {
       <div key={current.id}>
         {{
           about: <AboutEditor {...sp} />, marquee: <MarqueeEditor {...sp} />, gallery: <GalleryEditor {...sp} />, brands: <GalleryEditor {...sp} />,
-          testimonials: <TestimonialsEditor {...sp} />, text: <TextEditor {...sp} />,
+          testimonials: <TestimonialsEditor {...sp} />, text: <TextEditor {...sp} />, equipment: <EquipmentEditor {...sp} />,
         }[current.type]}
       </div>
     );

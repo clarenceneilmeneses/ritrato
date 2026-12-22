@@ -4,7 +4,7 @@ import * as api from "./api";
 import { Icon } from "./icons";
 import { Area, CollagePreview, DropZone, Field, IconBtn, ListEditor, SaveBar, Text, move, pickFile, toast } from "./ui";
 import type {
-  AboutContent, Content, GalleryContent, MarqueeContent, Photo, Pic, Section, SiteContent,
+  AboutContent, Content, EquipmentContent, GalleryContent, MarqueeContent, Photo, Pic, Section, SiteContent,
   TestimonialsContent, TextContent, WorkStyle,
 } from "../shared/types";
 
@@ -299,6 +299,39 @@ export function TestimonialsEditor(p: SectionEditorProps) {
         </Card>
       ))}
       <button type="button" className="btn ghost wide" onClick={() => setItems([...items, { name: "", quote: "", stars: 5 }])}>+ Add a testimonial</button>
+      {bar}
+    </Panel>
+  );
+}
+
+/* ============================================================ EQUIPMENT == */
+export function EquipmentEditor(p: SectionEditorProps) {
+  const { draft, setDraft, bar } = useSectionDraft<EquipmentContent>(p);
+  const groups = draft.groups || [];
+  const setGroups = (v: EquipmentContent["groups"]) => setDraft({ ...draft, groups: v });
+  const patch = (i: number, v: Partial<EquipmentContent["groups"][number]>) => setGroups(groups.map((g, k) => (k === i ? { ...g, ...v } : g)));
+  const empty = !groups.some((g) => g.items.some((x) => x.trim()));
+  return (
+    <Panel title={draft.title || "Equipment"} intro="What Max shoots with, listed by group. Groups with nothing in them are not shown.">
+      {empty && <p className="notice">This section is not on the site yet. It appears once you add the first item and save.</p>}
+      <Card>
+        <Field label="Heading"><Text value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} /></Field>
+      </Card>
+      {groups.map((g, i) => (
+        <Card key={i} title={g.name || `Group ${i + 1}`} aside={
+          <div className="row-tools">
+            <IconBtn label="Move up" disabled={i === 0} onClick={() => setGroups(move(groups, i, -1))}><Icon name="up" size={16} /></IconBtn>
+            <IconBtn label="Move down" disabled={i === groups.length - 1} onClick={() => setGroups(move(groups, i, 1))}><Icon name="down" size={16} /></IconBtn>
+            <IconBtn label="Remove" tone="danger" onClick={() => setGroups(groups.filter((_, k) => k !== i))}><Icon name="x" size={16} /></IconBtn>
+          </div>
+        }>
+          <Field label="Group name"><Text value={g.name} onChange={(v) => patch(i, { name: v })} /></Field>
+          <Field label="Items" hint="One per line. You can paste a whole list.">
+            <Area rows={4} value={g.items.join("\n")} onChange={(v) => patch(i, { items: v.split("\n") })} />
+          </Field>
+        </Card>
+      ))}
+      <button type="button" className="btn ghost wide" onClick={() => setGroups([...groups, { name: "", items: [] }])}>+ Add a group</button>
       {bar}
     </Panel>
   );
