@@ -169,6 +169,13 @@ function slugFor(title: string) {
   return slug;
 }
 
+/** "Graduations & Oathtakings": the first part stays as big as the other covers' names, the rest goes
+    on one smaller line under it, clear of the face in the photo. */
+function coverName(title: string) {
+  const m = title.match(/^(.+?)\s+((?:&|and)\s+.+)$/i);
+  return m ? `${esc(m[1])} <small>${esc(m[2])}</small>` : esc(title);
+}
+
 /** Albums style: every gallery is one cover in a single row. */
 function renderWork(title: string) {
   if (!CHAPTERS.length) return "";
@@ -176,7 +183,7 @@ function renderWork(title: string) {
     const it = ch.items[ch.cover.i];
     return `<a class="cover" href="#album-${ch.slug}" aria-label="${esc(ch.title)}: see all">
       <div class="cover-in"><img${srcset(it, it.w > it.h ? "(max-width: 760px) 150vw, 95vh" : "(max-width: 760px) 66vw, 42vh")} style="object-position:${ch.cover.pos}% ${ch.cover.pos}%" src="${esc(light(it.url))}" alt="" width="${it.w}" height="${it.h}" decoding="async" draggable="false">
-        <span class="cover-name">${esc(ch.title)}</span>
+        <span class="cover-name">${coverName(ch.title)}</span>
         <span class="cover-go" aria-hidden="true">See all${ARROW}</span></div></a>`;
   }).join("");
   return `<section class="chapter strip" id="work" data-hud="${esc(title)}">
