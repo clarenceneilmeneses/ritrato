@@ -182,6 +182,10 @@ function renderWork(title: string) {
   return `<section class="chapter strip" id="work" data-hud="${esc(title)}">
     <h2 class="strip-title">${esc(title)}</h2>
     <div class="strip-row">${covers}</div>
+    <div class="strip-more" hidden>
+      <span class="strip-bar" aria-hidden="true">${CHAPTERS.map(() => "<i></i>").join("")}</span>
+      <button class="strip-swipe" type="button" aria-label="Show the next category">Swipe${ARROW}</button>
+    </div>
   </section>`;
 }
 
@@ -487,6 +491,7 @@ function intro() {
 
 /* ===================================================== scroll effects == */
 function initScroll() {
+  $$(".strip").forEach(swipeHint);
   heroMouse();
   heroChrome();
   const mm = gsap.matchMedia();
@@ -794,6 +799,26 @@ function chapterPinned(ch: Chapter) {
   tl.to({}, { duration: .35 }); // hold the finished collage for a moment
 }
 
+/** Phones: which category is on screen, and that there are more to swipe to. */
+function swipeHint(sec: HTMLElement) {
+  const row = $(".strip-row", sec) as HTMLElement, more = $(".strip-more", sec) as HTMLElement;
+  const bars = $$(".strip-bar i", sec), swipe = $(".strip-swipe", sec) as HTMLElement;
+  const update = () => {
+    const room = row.scrollWidth - row.clientWidth;
+    more.hidden = room <= 4;
+    const p = room > 4 ? row.scrollLeft / room : 0;
+    bars.forEach((b, i) => b.classList.toggle("on", i === Math.round(p * (bars.length - 1))));
+    more.classList.toggle("at-end", p > .97);
+  };
+  row.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  swipe.addEventListener("click", () => {
+    const [a, b] = $$(".cover", sec) as HTMLElement[];
+    row.scrollBy({ left: b.offsetLeft - a.offsetLeft, behavior: reduced ? "auto" : "smooth" });
+  });
+  update();
+}
+
 /* ------------- albums style: one row of covers ---- */
 function workStrip(sec: HTMLElement): () => void {
   const row = $(".strip-row", sec);
@@ -802,7 +827,15 @@ function workStrip(sec: HTMLElement): () => void {
     .from(title.chars, { yPercent: 115, duration: 1.1, stagger: .03, ease: "expo.out" })
     .from($$(".cover-in", sec).slice(0, 5), { y: lite ? 50 : 90, opacity: 0, duration: 1.1, stagger: .08, ease: "expo.out" }, .1);
   // phones and tablets swipe the row with the browser's own scrolling (styles.css): nothing is smoother
-  if (lite) return () => {};
+  if (lite) {
+    // a small nudge, once, shows there is more to the side
+    if (row.scrollWidth > row.clientWidth + 4) {
+      gsap.timeline({ scrollTrigger: { trigger: row, start: "top 45%", once: true } })
+        .to($$(".cover", sec), { x: -44, duration: .5, ease: "power2.out", delay: .5 })
+        .to($$(".cover", sec), { x: 0, duration: .8, ease: "power3.inOut", clearProps: "transform" });
+    }
+    return () => {};
+  }
 
   // computers: scrolling down slides the row
   const travel = () => Math.max(0, row.scrollWidth - sec.clientWidth);

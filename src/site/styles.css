@@ -236,18 +236,27 @@ body.past-hero .nav { opacity: 1; transform: none; pointer-events: auto; }
 /* on the card itself: a transition on .cover-in would fight its entrance animation */
 .cover { transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
 .cover:active { transform: scale(.97); }
+.strip-more { display: none; }
 .cover:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
 @media (hover: hover) {
   .cover:hover img { transform: scale(1.05); }
   .cover:hover .cover-go { gap: .95em; }
 }
 @media (max-width: 760px) { .strip { --h: min(99vw, 62vh); --h: min(99vw, 62svh); } }
+@keyframes swipe-hint { 0%, 100% { transform: none; } 50% { transform: translateX(7px); } }
 /* touch: the row is a native swipe, with the next cover always peeking in */
 @media (hover: none), (pointer: coarse), (max-width: 760px) {
   .strip { min-height: 0; padding: clamp(4rem, 10vh, 6rem) 0; }
   .strip-row { width: auto; min-width: 0; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 clamp(1.2rem, 4vw, 4rem); scrollbar-width: none; touch-action: auto; will-change: auto; }
   .strip-row::-webkit-scrollbar { display: none; }
   .cover { scroll-snap-align: start; }
+  .strip-more:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0 clamp(1.2rem, 4vw, 4rem); margin-top: -.4rem; }
+  .strip-bar { flex: 1; max-width: 220px; display: flex; gap: 6px; }
+  .strip-bar i { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .26); transition: background .3s; }
+  .strip-bar i.on { background: #fff; }
+  .strip-swipe { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 0 0 1rem; font-size: 1.05rem; font-weight: 600; transition: opacity .3s, visibility .3s; }
+  .strip-swipe svg { width: 22px; animation: swipe-hint 1.6s ease-in-out infinite; }
+  .at-end .strip-swipe { opacity: 0; visibility: hidden; }
 }
 @media (max-height: 480px) { .strip { --h: 50vh; --h: 50svh; } }
 @media (prefers-reduced-motion: reduce) { .strip { overflow-x: auto; } .strip-row { touch-action: auto; } .strip-title { position: sticky; left: 0; } }
@@ -331,7 +340,7 @@ body.past-hero .nav { opacity: 1; transform: none; pointer-events: auto; }
 
 /* ---------------- reduced motion ---------------- */
 @media (prefers-reduced-motion: reduce) {
-  body::after, .rec, .sh-drop, .sh-chev { animation: none; }
+  body::after, .rec, .sh-drop, .sh-chev, .strip-swipe svg { animation: none; }
 }
 
 /* ---------------- phones & tablets: keep every frame on the GPU ---------------- */
