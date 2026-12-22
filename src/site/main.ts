@@ -10,7 +10,7 @@ import { SplitText } from "gsap/SplitText";
 import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import Lenis from "lenis";
-import { loadContent } from "../shared/content";
+import { coverOf, loadContent } from "../shared/content";
 import { collageLayout } from "../shared/layout";
 import type {
   AboutContent, Box, BrandsContent, Content, GalleryContent, Pic, Section,
@@ -49,6 +49,7 @@ interface Chapter {
   slug: string; // its album's address: #album-weddings
   title: string;
   ratio: number;
+  cover: { i: number; pos: number };
   fits: boolean; // short enough to pin on one screen
   items: { url: string; w: number; h: number; box: Box; alt: string }[];
 }
@@ -145,15 +146,15 @@ function slugFor(title: string) {
   return slug;
 }
 
-/** Albums style: every gallery is one cover in a single row. The cover is its first upright photo. */
+/** Albums style: every gallery is one cover in a single row. */
 function renderWork(title: string) {
   if (!CHAPTERS.length) return "";
   const covers = CHAPTERS.map((ch) => {
-    const it = ch.items.find((p) => p.h > p.w) ?? ch.items[0];
-    return `<a class="cover" href="#album-${ch.slug}" aria-label="${esc(ch.title)}, open the album">
-      <div class="cover-in"><img${srcset(it, "(max-width: 760px) 66vw, 42vh")} src="${esc(light(it.url))}" alt="" width="${it.w}" height="${it.h}" decoding="async" draggable="false">
+    const it = ch.items[ch.cover.i], n = ch.items.length;
+    return `<a class="cover" href="#album-${ch.slug}" aria-label="${esc(ch.title)}: view ${n} photo${n === 1 ? "" : "s"}">
+      <div class="cover-in"><img${srcset(it, it.w > it.h ? "(max-width: 760px) 150vw, 95vh" : "(max-width: 760px) 66vw, 42vh")} style="object-position:${ch.cover.pos}% ${ch.cover.pos}%" src="${esc(light(it.url))}" alt="" width="${it.w}" height="${it.h}" decoding="async" draggable="false">
         <span class="cover-name">${esc(ch.title)}</span>
-        <span class="cover-go" aria-hidden="true">${ARROW}</span></div></a>`;
+        <span class="cover-go" aria-hidden="true">View ${n} photo${n === 1 ? "" : "s"}${ARROW}</span></div></a>`;
   }).join("");
   return `<section class="chapter strip" id="work" data-hud="${esc(title)}">
     <h2 class="strip-title">${esc(title)}</h2>
@@ -168,6 +169,7 @@ function renderGallery(s: Section<GalleryContent>, index: number, id: string) {
   const layout = collageLayout(c, photos);
   const ch: Chapter = {
     key: s.id, slug: slugFor(c.title), title: c.title,
+    cover: { i: photos.indexOf(coverOf(c, photos)!), pos: c.coverPos ?? 50 },
     ratio: layout.ratio, fits: layout.ratio <= 0.62,
     items: photos.map((p, i) => ({ url: p.url, w: p.width, h: p.height, box: layout.boxes[i], alt: p.alt || `${c.title} photo ${i + 1}` })),
   };

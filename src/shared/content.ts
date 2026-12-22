@@ -1,6 +1,6 @@
 import defaults from "./defaults.json";
 import { supabase } from "./supabase";
-import type { Content, Section, SiteContent } from "./types";
+import type { Content, GalleryContent, Photo, Section, SiteContent } from "./types";
 
 export const DEFAULT_CONTENT = defaults as unknown as Content;
 
@@ -16,6 +16,11 @@ export function mergeSite(saved: Partial<SiteContent> | null | undefined): SiteC
     footer: { ...d.footer, ...(s.footer || {}) },
     seo: { ...d.seo, ...(s.seo || {}) },
   };
+}
+
+/** The photo on a gallery's cover: the one picked in the admin, or its first upright photo. */
+export function coverOf(content: GalleryContent, photos: Photo[]): Photo | undefined {
+  return photos.find((p) => p.id === content.cover) ?? photos.find((p) => p.height > p.width) ?? photos[0];
 }
 
 export function sortSections(sections: Section[]): Section[] {

@@ -42,6 +42,10 @@ export interface GalleryContent {
   layout: "original" | "auto";
   /** height / width of the original collage (only for "original") */
   ratio?: number;
+  /** the photo on this gallery's cover (its id); empty = the first upright photo */
+  cover?: string;
+  /** which part of the cover photo stays in view when it is cropped, 0 to 100 */
+  coverPos?: number;
 }
 /** The logos are the section's photos. */
 export interface BrandsContent {

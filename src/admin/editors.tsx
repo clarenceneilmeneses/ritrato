@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { coverOf } from "../shared/content";
 import * as api from "./api";
 import { Icon } from "./icons";
 import { Area, CollagePreview, DropZone, Field, IconBtn, ListEditor, SaveBar, Text, move, pickFile, toast } from "./ui";
@@ -127,7 +128,7 @@ export function GalleryStyleEditor(p: EditorProps) {
       </div>
       {draft.work.style === "sideways" && (
         <Card title="Title above the covers">
-          <Field label="Text" hint="The covers follow the order of your gallery tabs. Each cover is the gallery's first upright photo; drag another one to the front to change it.">
+          <Field label="Text" hint="The covers follow the order of your gallery tabs. To change a cover photo, open that gallery's tab.">
             <Text value={draft.work.title} onChange={(v) => setDraft({ ...draft, work: { ...draft.work, title: v } })} maxLength={22} />
           </Field>
         </Card>
@@ -305,6 +306,43 @@ export function TestimonialsEditor(p: SectionEditorProps) {
 
 /* ====================================================== GALLERY & BRANDS == */
 /** Both are a title plus a grid of pictures; brand logos are cleaned up on upload. */
+/** Pick the photo on the gallery's cover, and which part of it shows. */
+function CoverCard({ draft, setDraft, photos }: { draft: GalleryContent; setDraft: (c: GalleryContent) => void; photos: Photo[] }) {
+  const cover = coverOf(draft, photos)!;
+  const pos = draft.coverPos ?? 50;
+  // covers are 2:3, so a photo is only ever cropped one way: at its sides, or at its top and bottom
+  const ratio = cover.width / cover.height / (2 / 3);
+  const sides = ratio > 1;
+  return (
+    <Card title="Cover" aside={<span className="muted">The picture people tap to open this album.</span>}>
+      <div className="cover-edit">
+        <div className="cover-preview">
+          <img src={cover.url} alt="" style={{ objectPosition: `${pos}% ${pos}%` }} />
+          <strong>{draft.title}</strong>
+          <span>View {photos.length} photo{photos.length === 1 ? "" : "s"} →</span>
+        </div>
+        <div>
+          {Math.abs(ratio - 1) > .02 && (
+            <label className="cover-pos">
+              <span>{sides ? "Move the photo left or right" : "Move the photo up or down"}</span>
+              <input type="range" min={0} max={100} value={pos} onChange={(e) => setDraft({ ...draft, cover: cover.id, coverPos: +e.target.value })} />
+            </label>
+          )}
+          <div className="pick-grid">
+            {photos.map((ph, i) => (
+              <button type="button" key={ph.id} className={`pick ${ph.id === cover.id ? "on" : ""}`} aria-pressed={ph.id === cover.id}
+                aria-label={`Use photo ${i + 1} as the cover`} onClick={() => setDraft({ ...draft, cover: ph.id, coverPos: 50 })}>
+                <img src={ph.url} alt="" loading="lazy" />
+                {ph.id === cover.id && <span className="pick-n">✓</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 export function GalleryEditor(p: SectionEditorProps) {
   const { draft, setDraft, bar } = useSectionDraft<GalleryContent>(p);
   const brands = p.section.type === "brands";
@@ -370,7 +408,7 @@ export function GalleryEditor(p: SectionEditorProps) {
         <Field label="Title"><Text value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} /></Field>
       </Card>
 
-      <Card title={`${brands ? "Logos" : "Photos"} · ${order.length}`} aside={<span className="muted">{brands ? "Drag to reorder. New logos are trimmed and turned white automatically; use one on a plain or transparent background." : albums ? "Drag to reorder. The first upright photo is the cover." : "Drag to reorder. On a computer, the first and last photos become the tall side photos when both are portrait."}</span>}>
+      <Card title={`${brands ? "Logos" : "Photos"} · ${order.length}`} aside={<span className="muted">{brands ? "Drag to reorder. New logos are trimmed and turned white automatically; use one on a plain or transparent background." : albums ? "Drag to reorder. This is the order inside the album." : "Drag to reorder. On a computer, the first and last photos become the tall side photos when both are portrait."}</span>}>
         {isOriginal && !albums && (
           <p className="notice">This gallery uses the exact layout from the PDF. Adding, removing or reordering photos switches it to the automatic layout.</p>
         )}
@@ -407,6 +445,8 @@ export function GalleryEditor(p: SectionEditorProps) {
         </div>
         <DropZone busy={busy} onFiles={upload} />
       </Card>
+
+      {albums && order.length > 0 && <CoverCard draft={draft} setDraft={setDraft} photos={order} />}
 
       {!brands && !albums && <Card title="Preview on a computer">
         <CollagePreview content={{ ...draft, layout: saved.layout }} photos={order} />
