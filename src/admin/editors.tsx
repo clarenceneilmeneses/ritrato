@@ -319,7 +319,7 @@ function CoverCard({ draft, setDraft, photos }: { draft: GalleryContent; setDraf
         <div className="cover-preview">
           <img src={cover.url} alt="" style={{ objectPosition: `${pos}% ${pos}%` }} />
           <strong>{draft.title}</strong>
-          <span>View {photos.length} photo{photos.length === 1 ? "" : "s"} →</span>
+          <span>See all →</span>
         </div>
         <div>
           {Math.abs(ratio - 1) > .02 && (

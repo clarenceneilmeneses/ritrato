@@ -150,11 +150,11 @@ function slugFor(title: string) {
 function renderWork(title: string) {
   if (!CHAPTERS.length) return "";
   const covers = CHAPTERS.map((ch) => {
-    const it = ch.items[ch.cover.i], n = ch.items.length;
-    return `<a class="cover" href="#album-${ch.slug}" aria-label="${esc(ch.title)}: view ${n} photo${n === 1 ? "" : "s"}">
+    const it = ch.items[ch.cover.i];
+    return `<a class="cover" href="#album-${ch.slug}" aria-label="${esc(ch.title)}: see all">
       <div class="cover-in"><img${srcset(it, it.w > it.h ? "(max-width: 760px) 150vw, 95vh" : "(max-width: 760px) 66vw, 42vh")} style="object-position:${ch.cover.pos}% ${ch.cover.pos}%" src="${esc(light(it.url))}" alt="" width="${it.w}" height="${it.h}" decoding="async" draggable="false">
         <span class="cover-name">${esc(ch.title)}</span>
-        <span class="cover-go" aria-hidden="true">View ${n} photo${n === 1 ? "" : "s"}${ARROW}</span></div></a>`;
+        <span class="cover-go" aria-hidden="true">See all${ARROW}</span></div></a>`;
   }).join("");
   return `<section class="chapter strip" id="work" data-hud="${esc(title)}">
     <h2 class="strip-title">${esc(title)}</h2>
