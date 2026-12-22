@@ -318,4 +318,10 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .style-art.collage i:first-child { grid-row: span 2; }
 .style-art.collage i:nth-child(3) { grid-row: span 2; }
 .style-art.collage i:nth-child(5) { display: none; }
-.style-art.sideways { grid-auto-flow: column; grid-auto-columns: 34%; gap: 12px; padding: 34px 0 20px 18px; }
+/* upright covers, each with its name on top and the See all button below */
+.style-art.sideways { display: flex; justify-content: safe center; gap: 8px; }
+.style-art.sideways i { position: relative; flex: none; height: 100%; aspect-ratio: 2 / 3; }
+.style-art.sideways i:nth-child(5) { display: none; }
+.style-art.sideways i::before, .style-art.sideways i::after { content: ""; position: absolute; left: 7px; border-radius: 99px; background: #fff; }
+.style-art.sideways i::before { top: 8px; width: 60%; height: 5px; }
+.style-art.sideways i::after { bottom: 7px; width: 26px; height: 9px; }
