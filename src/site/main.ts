@@ -274,22 +274,25 @@ function renderText(s: Section<TextContent>, id: string) {
   </section>`;
 }
 
-/* The hero photos sit on a grid, mirrored left and right (positions in styles.css): upright photos in
-   a column on each side, wide ones in the rows above and below the logo. */
-const HERO_MAX = 10;
-const HERO_COLS = ["l r1", "r r1", "l r3", "r r3", "l r2", "r r2"];
-const HERO_ROWS = ["l r1", "r r1", "l r3", "r r3"];
+/* where the hero prints float: [left vw, top vh, width vw, depth] */
+const HERO_SLOTS: [number, number, number, number][] = [
+  [5, 12, 12.5, .9], [80, 9, 13, 1.2], [69, 64, 17, 1], [9, 58, 11, 1.3], [89, 44, 9, .7],
+  [29, 5, 13, .6], [21, 76, 13, .8], [56, 3, 12, .7], [-1.5, 35, 8.5, .5], [62, 82, 8.5, 1.1],
+];
 function buildHeroPhotos(photos: Pic[]) {
-  const shown = photos.slice(0, HERO_MAX);
-  const ar = (p: Pic) => (p.width && p.height ? p.width / p.height : .75);
-  // the widest go in the rows: every landscape there is room for, and whatever the columns can't take
-  const rows = Math.max(shown.length - HERO_COLS.length, Math.min(HERO_ROWS.length, shown.filter((p) => ar(p) > 1).length));
-  const wide = new Set([...shown].sort((a, b) => ar(b) - ar(a)).slice(0, rows));
-  let c = 0, r = 0;
-  $(".hero-photos").innerHTML = shown.map((p) => {
-    const spot = wide.has(p) ? `row ${HERO_ROWS[r++]}` : `col ${HERO_COLS[c++]}`;
-    return `<div class="hp ${spot}"><div class="hp-in"><img src="${esc(light(p.url))}" alt=""></div></div>`;
-  }).join("");
+  const wrap = $(".hero-photos");
+  const k = innerWidth < 761 ? 2.1 : 1; // bigger prints on phones
+  wrap.innerHTML = "";
+  photos.slice(0, HERO_SLOTS.length).forEach((p, i) => {
+    const [x, y, w, depth] = HERO_SLOTS[i];
+    const ar = p.width && p.height ? p.height / p.width : 1.3;
+    const el = document.createElement("div");
+    el.className = "hp";
+    el.dataset.depth = String(depth);
+    el.style.cssText = `left:${x}vw;top:${y}vh;width:${w * k}vw;height:${w * k * ar}vw`;
+    el.innerHTML = `<div class="hp-in"><img src="${esc(light(p.url))}" alt=""></div>`;
+    wrap.appendChild(el);
+  });
 }
 
 function wrapHeroLetters() {
@@ -425,7 +428,7 @@ async function boot() {
   const { content } = await loadContent();
   render(content);
   wrapHeroLetters();
-  const first = [...content.site.hero.photos.slice(0, HERO_MAX).map((p) => light(p.url))];
+  const first = [...content.site.hero.photos.slice(0, HERO_SLOTS.length).map((p) => light(p.url))];
   const about = content.sections.find((s) => s.type === "about")?.content as AboutContent | undefined;
   if (about?.photo) first.push(about.photo.url);
   await Promise.all([preloadImages(first), minTime, document.fonts ? document.fonts.ready : null]);
@@ -476,7 +479,7 @@ function intro() {
     .to(ap, { scale: 1, rotation: 0, duration: 1.6, ease: "elastic.out(1, .55)" }, "<.35")
     .to(nimax, { opacity: 1, x: 0, duration: .8, stagger: .05 }, "<.3")
     .to(".hero-sub", { ...(lite ? { scaleX: 1 } : { letterSpacing: ".14em" }), opacity: 1, duration: 1.6 }, "<-.2")
-    .to(photos, { scale: 1, opacity: 1, rotation: 0, duration: 1.6, stagger: { each: .06, from: "random" } }, "<-.6")
+    .to(photos, { scale: 1, opacity: 1, rotation: () => gsap.utils.random(-5, 5), duration: 1.6, stagger: { each: .06, from: "random" } }, "<-.6")
     .to(".hud", { opacity: 1, duration: 1 }, "<.4")
     .to(".scroll-hint", { opacity: 1, duration: 1 }, "<.3")
     .add(() => {
@@ -536,16 +539,17 @@ function initScroll() {
 
 function heroMouse() {
   if (!finePointer || reduced) return;
-  // the photos lean together, so the grid stays a grid
-  const grid = $(".hero-photos");
-  const gx = gsap.quickTo(grid, "x", { duration: 1.2, ease: "power3" });
-  const gy = gsap.quickTo(grid, "y", { duration: 1.2, ease: "power3" });
+  const hps = $$(".hp").map((el) => ({
+    d: +el.dataset.depth,
+    x: gsap.quickTo(el, "x", { duration: 1.2, ease: "power3" }),
+    y: gsap.quickTo(el, "y", { duration: 1.2, ease: "power3" }),
+  }));
   const center = $(".hero-center");
   const cx = gsap.quickTo(center, "x", { duration: 1.4, ease: "power3" });
   const cy = gsap.quickTo(center, "y", { duration: 1.4, ease: "power3" });
   window.addEventListener("pointermove", (e) => {
     const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
-    gx(-nx * 24); gy(-ny * 16);
+    hps.forEach((h) => { h.x(-nx * 60 * h.d); h.y(-ny * 40 * h.d); });
     cx(nx * 14); cy(ny * 10);
   });
 }
@@ -567,10 +571,9 @@ function heroTunnel() {
     .to(".scroll-hint", { opacity: 0, duration: .2 }, 0);
   $$(".hp").forEach((el) => {
     const r = el.getBoundingClientRect();
-    if (!r.width) return; // left out on phones
     const dx = r.left + r.width / 2 - innerWidth / 2;
     const dy = r.top + r.height / 2 - innerHeight / 2;
-    const d = el.classList.contains("row") ? 1.1 : .9;
+    const d = +el.dataset.depth;
     tl.fromTo($(".hp-in", el), { x: 0, y: 0, scale: 1 }, { x: dx * (.5 + d * .6), y: dy * (.5 + d * .6), scale: 1.7 + d * .9, ease: "power2.in", immediateRender: false }, 0)
       .fromTo($(".hp-in", el), { opacity: 1 }, { opacity: 0, ease: "power1.in", duration: .4, immediateRender: false }, .6);
   });

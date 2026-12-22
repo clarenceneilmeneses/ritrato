@@ -77,13 +77,13 @@ export function HeroEditor(p: EditorProps) {
     setDraft({ ...draft, hero: { ...draft.hero, photos } });
   };
   return (
-    <Panel title="Hero" intro="The first screen: the logo, the line under it, and the photos around it.">
+    <Panel title="Hero" intro="The first screen: the logo, the line under it, and the photos floating around it.">
       <Card title="Line under the logo">
         <Field label="Text" hint="Shown in big condensed letters under “Ritrato ni Max”.">
           <Text value={draft.hero.subtitle} onChange={(v) => setDraft({ ...draft, hero: { ...draft.hero, subtitle: v } })} />
         </Field>
       </Card>
-      <Card title={`Photos around the logo · ${chosen.length} of 10`} aside={<span className="muted">Click to add or remove. Wide photos go above and below the logo, upright ones in the columns beside it. Phones show 8.</span>}>
+      <Card title={`Floating photos · ${chosen.length} of 10`} aside={<span className="muted">Click to add or remove. The order you pick is the order they fill the screen.</span>}>
         <div className="pick-grid">
           {all.map(({ ph, from }) => {
             const n = chosen.indexOf(ph.url);
