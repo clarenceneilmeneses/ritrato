@@ -1,11 +1,12 @@
 -- =============================================================================
--- Ritrato ni Max: the Equipment section
+-- Ritrato ni Max: the Equipment section, with a sample list
 -- =============================================================================
--- Run once in the Supabase SQL editor, after the site update is live.
+-- Run once in the Supabase SQL editor.
 -- 1. allows the new "equipment" section type
--- 2. adds the section right before the testimonials, with empty groups
--- It does not show on the site until the first item is typed in the admin.
--- Nothing else on the page is changed. Safe to run again.
+-- 2. adds the section right before the testimonials
+-- 3. fills it with SAMPLE gear, which shows on the site right away.
+--    Max replaces it in the admin: Page sections > Equipment.
+-- Safe to run again: a list that already has items is never overwritten.
 -- =============================================================================
 
 alter table public.sections drop constraint if exists sections_type_check;
@@ -15,9 +16,18 @@ alter table public.sections add constraint sections_type_check
 do $equipment$
 declare
   spot int;
+  sample jsonb := '[
+    {"name": "Cameras",  "items": ["Sony A7 IV", "Sony A7 III"]},
+    {"name": "Lenses",   "items": ["35mm f/1.4", "85mm f/1.8", "24-70mm f/2.8", "70-200mm f/2.8"]},
+    {"name": "Lighting", "items": ["Godox AD200 Pro", "Godox V1 flash", "Softbox and reflectors"]},
+    {"name": "Others",   "items": ["DJI Mini 4 Pro drone", "DJI RS 3 gimbal"]}
+  ]'::jsonb;
 begin
   if exists (select 1 from public.sections where type = 'equipment') then
-    raise notice 'an equipment section already exists, skipped';
+    -- already added: fill it only if every group is still empty
+    update public.sections set content = content || jsonb_build_object('groups', sample)
+    where type = 'equipment'
+      and not jsonb_path_exists(content, '$.groups[*].items[*] ? (@ != "")');
     return;
   end if;
 
@@ -28,9 +38,10 @@ begin
   update public.sections set position = position + 1 where position >= spot;
 
   insert into public.sections (type, position, visible, content)
-  values ('equipment', spot, true, '{"title": "Equipment", "groups": [{"name": "Cameras", "items": []}, {"name": "Lenses", "items": []}, {"name": "Lighting", "items": []}, {"name": "Others", "items": []}]}'::jsonb);
+  values ('equipment', spot, true, jsonb_build_object('title', 'Equipment', 'groups', sample));
 end
 $equipment$;
 
--- check: Equipment should be listed right above the testimonials
-select position, type, content->>'title' as title from public.sections order by position;
+-- check: Equipment should be right above the testimonials, with 4 groups
+select position, type, content->>'title' as title, jsonb_array_length(content->'groups') as gear_groups
+from public.sections order by position;
