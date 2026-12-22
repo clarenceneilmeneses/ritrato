@@ -347,9 +347,13 @@ if (!reduced) {
   lenis.stop();
 }
 function scrollToTarget(target: string | number) {
+  // a held section is stuck to the screen while it plays, so aim at the box around it
+  const el = typeof target === "string" ? ($(target) as HTMLElement | null) : null;
+  // the one behind the shutter only shows once the shutter has opened
+  if (el && lens && $("#sections").firstElementChild?.contains(el)) target = lens.end;
+  else if (el) target = (el.closest(".hold") ?? el).getBoundingClientRect().top + window.scrollY;
   if (lenis) lenis.scrollTo(target as any, { duration: 1.6, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
   else if (typeof target === "number") window.scrollTo({ top: target });
-  else $(target)?.scrollIntoView();
 }
 document.addEventListener("click", (e) => {
   const a = (e.target as Element).closest('a[href^="#"]');
@@ -367,10 +371,25 @@ document.addEventListener("click", (e) => {
 });
 
 /* ===================================== hero vs. rest of the page == */
+/** Keeps a section still on the screen for a stretch of scrolling. The browser does the holding
+ *  (position: sticky), so it can't jump: pinning from script always runs a frame behind a phone's scroll. */
+function hold(sec: HTMLElement, room: () => number) {
+  const wrap = document.createElement("div"), gap = document.createElement("div");
+  wrap.className = "hold";
+  sec.replaceWith(wrap);
+  wrap.append(sec, gap);
+  const size = () => { gap.style.height = Math.round(room()) + "px"; };
+  size();
+  ScrollTrigger.addEventListener("refreshInit", size);
+  return { wrap, undo: () => { ScrollTrigger.removeEventListener("refreshInit", size); wrap.replaceWith(sec); } };
+}
+/** One screen, measured from the hero: unlike innerHeight it stays put when a phone's address bar hides. */
+const screenH = () => ($(".hero") as HTMLElement).offsetHeight;
+
 /** The camera frame belongs to the hero; the nav only arrives once you've scrolled past it. */
 function heroChrome() {
   ScrollTrigger.create({
-    trigger: ".hero", start: "top top", end: () => `+=${innerHeight * (reduced ? .45 : (LENS_IN + LENS_OUT) * .92)}`,
+    start: 0, end: () => screenH() * (reduced ? .45 : (LENS_IN + LENS_OUT) * .92),
     onLeave: () => document.body.classList.add("past-hero"),
     onEnterBack: () => document.body.classList.remove("past-hero"),
   });
@@ -434,7 +453,8 @@ function intro() {
   gsap.set(letters, { y: 140, opacity: 0 });
   gsap.set(nimax, { opacity: 0, x: -20 });
   gsap.set(ap, { scale: 0, rotation: -240, svgOrigin: AP_ORIGIN });
-  gsap.set(".hero-sub", { letterSpacing: ".9em", opacity: 0 });
+  // letter-spacing re-measures the text on every frame, so phones stretch it instead
+  gsap.set(".hero-sub", lite ? { scaleX: 1.25, opacity: 0 } : { letterSpacing: ".9em", opacity: 0 });
   gsap.set(photos, { scale: .3, opacity: 0, rotation: () => gsap.utils.random(-14, 14) });
   gsap.set(".scroll-hint", { opacity: 0 });
 
@@ -454,7 +474,7 @@ function intro() {
     .to(letters, { y: 0, opacity: 1, duration: 1.3, stagger: .07 }, "<")
     .to(ap, { scale: 1, rotation: 0, duration: 1.6, ease: "elastic.out(1, .55)" }, "<.35")
     .to(nimax, { opacity: 1, x: 0, duration: .8, stagger: .05 }, "<.3")
-    .to(".hero-sub", { letterSpacing: ".14em", opacity: 1, duration: 1.6 }, "<-.2")
+    .to(".hero-sub", { ...(lite ? { scaleX: 1 } : { letterSpacing: ".14em" }), opacity: 1, duration: 1.6 }, "<-.2")
     .to(photos, { scale: 1, opacity: 1, rotation: () => gsap.utils.random(-5, 5), duration: 1.6, stagger: { each: .06, from: "random" } }, "<-.6")
     .to(".hud", { opacity: 1, duration: 1 }, "<.4")
     .to(".scroll-hint", { opacity: 1, duration: 1 }, "<.3")
@@ -463,6 +483,8 @@ function intro() {
       gsap.set(".hero-center", { clearProps: "filter,opacity,scale" });
       if (lenis) lenis.start();
       initScroll();
+      // scrolling already? finish the last bit of the intro, so the two never pull at the same photos
+      window.addEventListener("scroll", () => tl.progress(1), { once: true, passive: true });
     }, "-=.6");
 }
 
@@ -479,7 +501,7 @@ function initScroll() {
     const { desktop, motion } = ctx.conditions as Record<string, boolean>;
     const undo: (() => void)[] = [];
     if (motion) {
-      heroTunnel();
+      undo.push(heroTunnel());
       const stop = heroLens();
       if (stop) undo.push(stop);
       $$(".about").forEach(aboutIn);
@@ -491,17 +513,20 @@ function initScroll() {
       $$(".textblock").forEach(textIn);
       bookIn();
       // the nav aperture turns as you scroll
-      ScrollTrigger.create({ start: 0, end: "max", onUpdate: (s) => gsap.set(".nav-logo .lg-ap", { rotation: s.scroll() * .25, svgOrigin: AP_ORIGIN }) });
+      if (!lite) ScrollTrigger.create({ start: 0, end: "max", onUpdate: (s) => gsap.set(".nav-logo .lg-ap", { rotation: s.scroll() * .25, svgOrigin: AP_ORIGIN }) });
     }
     return () => undo.forEach((fn) => fn());
   });
   ScrollTrigger.refresh();
+  // unpack the covers now, not at the moment they slide into view
+  $$(".cover img").forEach((im: HTMLImageElement) => im.decode().catch(() => {}));
   if (new URLSearchParams(location.search).has("works") && $("#work")) scrollToTarget("#work"); // preview links go straight to the galleries
   if (previewGear && $("#equipment")) scrollToTarget("#equipment");
   // a shared album link: the album opens over the page, and closing it leaves you at the covers
   if (sideways && sharedAlbum && CHAPTERS.some((c) => "#album-" + c.slug === sharedAlbum)) {
-    if (lenis) lenis.scrollTo("#work", { immediate: true });
-    else $("#work").scrollIntoView();
+    const y = ($("#work").closest(".hold") ?? $("#work")).getBoundingClientRect().top + window.scrollY;
+    if (lenis) lenis.scrollTo(y, { immediate: true });
+    else window.scrollTo(0, y);
     history.pushState(null, "", sharedAlbum);
     syncAlbum();
   }
@@ -525,25 +550,29 @@ function heroMouse() {
 }
 
 /** The logo and the lens cut out of it must settle together, or the lens lands on a logo still moving. */
-const HERO_SCRUB = .45;
+const HERO_SCRUB = lite ? .25 : .45;
 
 /* scrolling the hero flies the camera through the photos */
 function heroTunnel() {
+  // the hero stays put until the shutter in front of it has opened again
+  const held = hold($(".hero"), () => screenH() * (LENS_IN + LENS_OUT));
+  held.wrap.classList.add("hero-hold");
   const tl = gsap.timeline({
     defaults: { duration: 1 }, // fill the whole hold: GSAP's own default is half of it, which left a black gap
-    scrollTrigger: { trigger: ".hero", start: "top top", end: `+=${LENS_IN * 100}%`, pin: true, scrub: HERO_SCRUB, anticipatePin: 1 },
+    scrollTrigger: { start: 0, end: () => screenH() * LENS_IN, scrub: HERO_SCRUB },
   });
-  tl.to(".hero-logo", { scale: .55, opacity: 0, ...(lite ? {} : { filter: "blur(10px)" }), ease: "power2.in", duration: .8 }, 0)
-    .to(".hero-sub", { letterSpacing: "1.2em", opacity: 0, ease: "power2.in", duration: .7 }, 0)
+  tl.to(".hero-logo", { scale: .55, opacity: 0, ease: "power2.in", duration: .8 }, 0)
+    .to(".hero-sub", { scaleX: 1.6, opacity: 0, ease: "power2.in", duration: .7 }, 0)
     .to(".scroll-hint", { opacity: 0, duration: .2 }, 0);
   $$(".hp").forEach((el) => {
     const r = el.getBoundingClientRect();
     const dx = r.left + r.width / 2 - innerWidth / 2;
     const dy = r.top + r.height / 2 - innerHeight / 2;
     const d = +el.dataset.depth;
-    tl.to($(".hp-in", el), { x: dx * (.5 + d * .6), y: dy * (.5 + d * .6), scale: 1.7 + d * .9, ease: "power2.in" }, 0)
-      .to($(".hp-in", el), { opacity: 0, ease: "power1.in", duration: .4 }, .6);
+    tl.fromTo($(".hp-in", el), { x: 0, y: 0, scale: 1 }, { x: dx * (.5 + d * .6), y: dy * (.5 + d * .6), scale: 1.7 + d * .9, ease: "power2.in", immediateRender: false }, 0)
+      .fromTo($(".hp-in", el), { opacity: 1 }, { opacity: 0, ease: "power1.in", duration: .4, immediateRender: false }, .6);
   });
+  return held.undo;
 }
 
 /* The aperture in his logo zooms up, its six white blades
@@ -568,24 +597,22 @@ function heroLens() {
   root.classList.add("has-lens", "lens-shut");
 
   // hold the first section still while the shutter opens (galleries already hold themselves)
-  if (!first.classList.contains("chapter")) {
-    ScrollTrigger.create({ trigger: first, start: "top top", end: `+=${LENS_OUT * 100}%`, pin: true, anticipatePin: 1 });
-  }
+  const held = !first.matches(".chapter") || (lite && first.matches(".strip")) ? hold(first, () => screenH() * LENS_OUT) : null;
 
   let W = 0, H = 0, to = { x: 0, y: 0, r: 0 };
   const measure = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 3); // as sharp as the logo it stands in for
-    W = innerWidth; H = innerHeight;
+    // 2 is as sharp as moving shapes need; at 3 a phone redraws over twice the pixels on every frame
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = cv.offsetHeight; // the full height, also when the address bar hides
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     // the exact size it is drawn for: a CSS width of 100% stops at the scrollbar and would squeeze it sideways
     cv.style.width = W + "px";
-    cv.style.height = H + "px";
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     to = { x: W / 2, y: H / 2, r: 0 };
     if (face) {
       const a = first.getBoundingClientRect(), f = face.getBoundingClientRect();
       to.x = f.left + f.width / 2;
-      to.y = Math.min(H * .6, f.top - a.top + f.height * .3);
+      to.y = Math.min(screenH() * .6, f.top - a.top + f.height * .3);
     }
     to.r = Math.hypot(Math.max(to.x, W - to.x), Math.max(to.y, H - to.y)) * 1.03; // reaches the farthest corner
   };
@@ -602,6 +629,7 @@ function heroLens() {
 
   const draw = (p: number) => {
     root.classList.toggle("lens-shut", p < SHUT - .02);
+    cv.style.visibility = p <= 0 || p >= .995 ? "hidden" : "visible"; // no full-screen layer over the rest of the page
     gsap.set(ap, { opacity: p > 0 ? 0 : 1 });
     g.clearRect(0, 0, W, H);
     if (p <= 0 || p >= .995) return;
@@ -619,9 +647,28 @@ function heroLens() {
     const gap = R * AP_GAP * (1 - z) + 8 * z; // slims down as it grows, to a fine line at full screen
     const STEP = Math.PI / 3, far = R * 3;
 
+    if (!BLADE_PHOTOS) {
+      // plain blades: a white disc with the opening cut out, and one line along the edge of each blade
+      const corner = (i: number) => [x + hole * Math.cos(turn + i * STEP), y + hole * Math.sin(turn + i * STEP)];
+      g.save();
+      g.fillStyle = "#fff";
+      g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2);
+      for (let i = 0; i < 6; i++) { const [hx, hy] = corner(i); if (i) g.lineTo(hx, hy); else g.moveTo(hx, hy); }
+      g.closePath();
+      g.fill("evenodd");
+      g.globalCompositeOperation = "destination-out";
+      g.lineWidth = gap;
+      g.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const [hx, hy] = corner(i), dir = turn + (i + 2) * STEP;
+        g.moveTo(hx, hy); g.lineTo(hx + far * Math.cos(dir), hy + far * Math.sin(dir));
+      }
+      g.stroke();
+      g.restore();
+    }
     g.save();
     g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.clip();
-    for (let i = 0; i < 6; i++) {
+    if (BLADE_PHOTOS) for (let i = 0; i < 6; i++) {
       // each blade runs from one corner of the hexagon to the next, both edges carried on to the rim
       const a = turn + i * STEP, b = a + STEP;
       const ax = x + hole * Math.cos(a), ay = y + hole * Math.sin(a);
@@ -680,7 +727,7 @@ function heroLens() {
     p: 1, ease: "none", onUpdate: () => draw(at.p),
     scrollTrigger: {
       // plain numbers: measured from the hero, it would wait for the hero's own pin to end
-      start: 0, end: () => innerHeight * (LENS_IN + LENS_OUT), scrub: HERO_SCRUB,
+      start: 0, end: () => screenH() * (LENS_IN + LENS_OUT), scrub: HERO_SCRUB,
       onRefresh: () => { measure(); draw(at.p); },
     },
   });
@@ -691,8 +738,8 @@ function heroLens() {
     const o = spot(), now = `${o.x.toFixed(2)} ${o.y.toFixed(2)} ${o.r.toFixed(2)}`;
     if (now !== seen) { seen = now; draw(at.p); }
   };
-  gsap.ticker.add(follow);
-  return () => gsap.ticker.remove(follow);
+  if (!lite) gsap.ticker.add(follow); // only a mouse moves the logo without scrolling
+  return () => { gsap.ticker.remove(follow); held?.undo(); };
 }
 
 function aboutIn(sec: HTMLElement) {
@@ -701,7 +748,7 @@ function aboutIn(sec: HTMLElement) {
   const title = new SplitText($(".about-title", sec), { type: "words,chars", mask: "chars" });
   const tl = gsap.timeline({
     scrollTrigger: behind
-      ? { start: () => innerHeight * (LENS_IN + LENS_OUT * .5) }
+      ? { start: () => screenH() * (LENS_IN + LENS_OUT * .5) }
       : { trigger: sec, start: "top 85%" },
   });
   const photo = $(".about-photo-in", sec);
@@ -714,7 +761,8 @@ function aboutIn(sec: HTMLElement) {
     .from($$(".about-hi, .about-list li", sec), { y: 30, opacity: 0, duration: .9, stagger: .09, ease: "power3.out" }, "<.4");
   const tag = $(".about-tag", sec);
   if (tag) tl.from(tag, { scale: 0, rotation: -30, duration: .9, ease: "back.out(2)" }, "<.2");
-  if (photo) gsap.to($("img", photo), { yPercent: -10, ease: "none", scrollTrigger: { trigger: sec, start: "top bottom", end: "bottom top", scrub: true } });
+  // on a phone the page scrolls ahead of the script, so a drifting photo would shiver
+  if (photo && !lite) gsap.to($("img", photo), { yPercent: -10, ease: "none", scrollTrigger: { trigger: sec.closest(".hold") ?? sec, start: "top bottom", end: "bottom top", scrub: true } });
 }
 
 /* ----------------------------------------------- chapters, pinned ---- */
@@ -749,63 +797,34 @@ function chapterPinned(ch: Chapter) {
   tl.to({}, { duration: .35 }); // hold the finished collage for a moment
 }
 
-/* ------------- albums style: scrolling down (or swiping) slides one row of covers ---- */
-function workStrip(sec: HTMLElement) {
+/* ------------- albums style: one row of covers ---- */
+function workStrip(sec: HTMLElement): () => void {
   const row = $(".strip-row", sec);
   const title = new SplitText($(".strip-title", sec), { type: "words,chars", mask: "chars" });
-  gsap.timeline({ scrollTrigger: { trigger: sec, start: "top 65%" } })
+  gsap.timeline({ scrollTrigger: { trigger: sec, start: "top 75%" } })
     .from(title.chars, { yPercent: 115, duration: 1.1, stagger: .03, ease: "expo.out" })
-    .from($$(".cover-in", sec).slice(0, 5), { y: 90, opacity: 0, duration: 1.1, stagger: .08, ease: "expo.out" }, .1);
+    .from($$(".cover-in", sec).slice(0, 5), { y: lite ? 50 : 90, opacity: 0, duration: 1.1, stagger: .08, ease: "expo.out" }, .1);
+  // phones and tablets swipe the row with the browser's own scrolling (styles.css): nothing is smoother
+  if (lite) return () => {};
 
+  // computers: scrolling down slides the row
   const travel = () => Math.max(0, row.scrollWidth - sec.clientWidth);
-  if (!travel()) return () => {}; // every cover fits on the screen: nothing to slide
+  if (!travel()) return () => {}; // every cover fits on the screen
+  const held = hold(sec, travel);
   const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: sec, start: "top top", end: () => "+=" + Math.max(travel(), 1),
-      pin: true, scrub: lite ? .3 : .8, anticipatePin: 1, invalidateOnRefresh: true,
-    },
+    scrollTrigger: { trigger: held.wrap, start: "top top", end: () => "+=" + Math.max(travel(), 1), scrub: .8, invalidateOnRefresh: true },
   });
   tl.fromTo(row, { x: 0 }, { x: () => -travel(), ease: "none", duration: 1 });
   const st = tl.scrollTrigger!;
-  const off = new AbortController();
-  const on = (type: string, fn: (e: any) => void, opts = {}) => row.addEventListener(type, fn, { signal: off.signal, ...opts });
-
   // tabbing to a cover that is still off to the side brings it into view
-  on("focusin", (e: FocusEvent) => {
+  const onFocus = (e: FocusEvent) => {
     const t = (e.target as Element).closest<HTMLElement>(".cover");
     if (!t?.matches(":focus-visible") || !travel()) return;
     const want = gsap.utils.clamp(0, 1, (t.offsetLeft + t.offsetWidth / 2 - innerWidth / 2) / travel());
     scrollToTarget(st.start + want * (st.end - st.start));
-  });
-
-  // a sideways swipe moves the row too: it drives the same page scroll (up and down stay the browser's)
-  let drag: { x: number; from: number; min: number; max: number; lastX: number; lastT: number; v: number; moved: boolean } | null = null;
-  let swiped = false;
-  on("pointerdown", (e: PointerEvent) => {
-    swiped = false;
-    if (e.pointerType === "mouse") return;
-    const from = window.scrollY;
-    drag = { x: e.clientX, from, min: Math.min(from, st.start), max: Math.max(from, st.end), lastX: e.clientX, lastT: e.timeStamp, v: 0, moved: false };
-  });
-  const aim = (y: number) => gsap.utils.clamp(drag!.min, drag!.max, y);
-  on("pointermove", (e: PointerEvent) => {
-    if (!drag) return;
-    if (!drag.moved && Math.abs(e.clientX - drag.x) < 8) return;
-    drag.moved = swiped = true;
-    const dt = e.timeStamp - drag.lastT;
-    if (dt > 0) drag.v = .6 * drag.v + .4 * ((e.clientX - drag.lastX) / dt);
-    drag.lastX = e.clientX; drag.lastT = e.timeStamp;
-    lenis?.scrollTo(aim(drag.from - (e.clientX - drag.x)), { immediate: true });
-  });
-  on("pointerup", (e: PointerEvent) => {
-    if (drag?.moved && e.timeStamp - drag.lastT < 80 && Math.abs(drag.v) > .1) {
-      lenis?.scrollTo(aim(window.scrollY - drag.v * 380), { duration: .9, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
-    }
-    drag = null;
-  });
-  on("pointercancel", () => { drag = null; });
-  on("click", (e: MouseEvent) => { if (swiped) { e.preventDefault(); e.stopPropagation(); } }, { capture: true });
-  return () => off.abort();
+  };
+  row.addEventListener("focusin", onFocus);
+  return () => { row.removeEventListener("focusin", onFocus); held.undo(); };
 }
 
 /* ------------- chapters on phones, or too tall to pin: reveal per photo ---- */
