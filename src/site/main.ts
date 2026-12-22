@@ -23,6 +23,10 @@ gsap.registerPlugin(ScrollTrigger, SplitText, Draggable, InertiaPlugin);
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 window.scrollTo(0, 0);
 
+// opened from a shared album link: the plain page goes underneath, so Back has somewhere to go
+const sharedAlbum = location.hash.startsWith("#album-") ? location.hash : "";
+if (sharedAlbum) history.replaceState(null, "", location.pathname + location.search);
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as any;
 const $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll(s)] as any[];
@@ -42,6 +46,7 @@ const bold = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong
 /* ------------------------------------------------------------ state ---- */
 interface Chapter {
   key: string;
+  slug: string; // its album's address: #album-weddings
   title: string;
   ratio: number;
   fits: boolean; // short enough to pin on one screen
@@ -49,7 +54,7 @@ interface Chapter {
 }
 let CHAPTERS: Chapter[] = [];
 let TOTAL_FRAMES = 0;
-let sideways = false; // the "Gallery style" picked in the admin
+let sideways = false; // the "Gallery style" picked in the admin: one row of album covers
 let CONTACT = { email: "", instagram: "", facebook: "", phone: "" };
 const chapterByKey = (k: string) => CHAPTERS.find((c) => c.key === k)!;
 
@@ -96,8 +101,10 @@ function render(content: Content) {
       case "brands": return renderBrands(s as Section<BrandsContent>, anchor("brands", "brands-" + s.id.slice(0, 6)));
       default: return "";
     }
-  }).join("\n");
-  $("#sections").innerHTML = html;
+  });
+  // the covers go where the first gallery is
+  if (sideways) html[sections.findIndex((s) => s.type === "gallery")] = renderWork(site.work.title);
+  $("#sections").innerHTML = html.join("\n");
   TOTAL_FRAMES = CHAPTERS.reduce((n, c) => n + c.items.length, 0);
 
   // nav: hide links to sections that are not on the page
@@ -131,27 +138,41 @@ function renderAbout(s: Section<AboutContent>, id: string) {
   </section>`;
 }
 
+function slugFor(title: string) {
+  const base = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "work";
+  let slug = base;
+  for (let n = 2; CHAPTERS.some((c) => c.slug === slug); n++) slug = `${base}-${n}`;
+  return slug;
+}
+
+/** Albums style: every gallery is one cover in a single row. The cover is its first upright photo. */
+function renderWork(title: string) {
+  if (!CHAPTERS.length) return "";
+  const covers = CHAPTERS.map((ch) => {
+    const it = ch.items.find((p) => p.h > p.w) ?? ch.items[0];
+    return `<a class="cover" href="#album-${ch.slug}" aria-label="${esc(ch.title)}, open the album">
+      <div class="cover-in"><img${srcset(it, "(max-width: 760px) 66vw, 42vh")} src="${esc(light(it.url))}" alt="" width="${it.w}" height="${it.h}" decoding="async" draggable="false">
+        <span class="cover-name">${esc(ch.title)}</span>
+        <span class="cover-go" aria-hidden="true">${ARROW}</span></div></a>`;
+  }).join("");
+  return `<section class="chapter strip" id="work" data-hud="${esc(title)}">
+    <h2 class="strip-title">${esc(title)}</h2>
+    <div class="strip-row">${covers}</div>
+  </section>`;
+}
+
 function renderGallery(s: Section<GalleryContent>, index: number, id: string) {
   const c = s.content;
   const photos = s.photos || [];
   if (!photos.length) return "";
   const layout = collageLayout(c, photos);
   const ch: Chapter = {
-    key: s.id, title: c.title,
+    key: s.id, slug: slugFor(c.title), title: c.title,
     ratio: layout.ratio, fits: layout.ratio <= 0.62,
     items: photos.map((p, i) => ({ url: p.url, w: p.width, h: p.height, box: layout.boxes[i], alt: p.alt || `${c.title} photo ${i + 1}` })),
   };
   CHAPTERS.push(ch);
-  if (sideways) {
-    const row = ch.items.map((it, i) => `<a class="tile" href="${esc(it.url)}" data-ch="${s.id}" data-i="${i}"
-      style="--ar:${(it.w && it.h ? it.w / it.h : 1.5).toFixed(4)}"
-      aria-label="${esc(c.title)} photo ${i + 1} of ${ch.items.length}, open larger">
-      <div class="tile-in"><img${srcset(it, `min(82vw, ${Math.round((60 * it.w) / it.h)}vh)`)} src="${esc(light(it.url))}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"></div></a>`).join("");
-    return `<section class="chapter strip" id="${id}" data-key="${s.id}" data-hud="${esc(c.title)}">
-      <h2 class="strip-title">${esc(c.title)}</h2>
-      <div class="strip-row">${row}</div>
-    </section>`;
-  }
+  if (sideways) return ""; // one row of covers instead, see renderWork
   const tiles = ch.items.map((it, i) => {
     const [x, y, bw, bh] = it.box;
     return `<a class="tile${it.w / it.h > 1.2 ? " is-wide" : ""}" href="${esc(it.url)}" data-ch="${s.id}" data-i="${i}"
@@ -241,6 +262,7 @@ function wrapHeroLetters() {
   });
 }
 
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const ICONS = {
   email: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11Z"/><path d="m3.5 6 8.5 7 8.5-7"/>',
   instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/>',
@@ -295,6 +317,12 @@ document.addEventListener("click", (e) => {
   if (!a) return;
   const id = a.getAttribute("href")!;
   e.preventDefault();
+  if (id.startsWith("#album-")) {
+    // going from one album to the next keeps a single step back to the page
+    history[album ? "replaceState" : "pushState"](null, "", id);
+    syncAlbum(a as HTMLElement);
+    return;
+  }
   // the scroll hint plays the whole shutter, not just up to the point where it closes
   scrollToTarget(id === "#top" ? 0 : id === "#sections" && lens ? lens.end : id);
 });
@@ -416,7 +444,8 @@ function initScroll() {
       const stop = heroLens();
       if (stop) undo.push(stop);
       $$(".about").forEach(aboutIn);
-      CHAPTERS.forEach((ch) => (sideways ? undo.push(chapterStrip(ch)) : desktop && ch.fits ? chapterPinned(ch) : chapterReveal(ch)));
+      if (sideways) $$(".strip").forEach((s) => undo.push(workStrip(s)));
+      else CHAPTERS.forEach((ch) => (desktop && ch.fits ? chapterPinned(ch) : chapterReveal(ch)));
       $$(".kind").forEach((k) => kindIn(k, desktop));
       $$(".brands").forEach(brandsIn);
       $$(".textblock").forEach(textIn);
@@ -428,6 +457,13 @@ function initScroll() {
   });
   ScrollTrigger.refresh();
   if (new URLSearchParams(location.search).has("works") && $("#work")) scrollToTarget("#work"); // preview links go straight to the galleries
+  // a shared album link: the album opens over the page, and closing it leaves you at the covers
+  if (sideways && sharedAlbum && CHAPTERS.some((c) => "#album-" + c.slug === sharedAlbum)) {
+    if (lenis) lenis.scrollTo("#work", { immediate: true });
+    else $("#work").scrollIntoView();
+    history.pushState(null, "", sharedAlbum);
+    syncAlbum();
+  }
 }
 
 function heroMouse() {
@@ -672,35 +708,63 @@ function chapterPinned(ch: Chapter) {
   tl.to({}, { duration: .35 }); // hold the finished collage for a moment
 }
 
-/* ------------- sideways style: scrolling down slides one row of photos past a huge title ---- */
-function chapterStrip(ch: Chapter) {
-  const sec = $(`[data-key="${ch.key}"]`);
-  const row = $(".strip-row", sec), title = $(".strip-title", sec);
+/* ------------- albums style: scrolling down (or swiping) slides one row of covers ---- */
+function workStrip(sec: HTMLElement) {
+  const row = $(".strip-row", sec);
+  const title = new SplitText($(".strip-title", sec), { type: "words,chars", mask: "chars" });
+  gsap.timeline({ scrollTrigger: { trigger: sec, start: "top 65%" } })
+    .from(title.chars, { yPercent: 115, duration: 1.1, stagger: .03, ease: "expo.out" })
+    .from($$(".cover-in", sec).slice(0, 5), { y: 90, opacity: 0, duration: 1.1, stagger: .08, ease: "expo.out" }, .1);
+
   const travel = () => Math.max(0, row.scrollWidth - sec.clientWidth);
+  if (!travel()) return () => {}; // every cover fits on the screen: nothing to slide
   const tl = gsap.timeline({
-    defaults: { ease: "none", duration: 1 },
     scrollTrigger: {
-      trigger: sec, start: "top top", end: () => "+=" + Math.max(travel(), innerHeight * .4),
-      pin: true, scrub: lite ? .4 : .8, anticipatePin: 1, invalidateOnRefresh: true,
+      trigger: sec, start: "top top", end: () => "+=" + Math.max(travel(), 1),
+      pin: true, scrub: lite ? .3 : .8, anticipatePin: 1, invalidateOnRefresh: true,
     },
   });
-  tl.fromTo(row, { x: 0 }, { x: () => -travel() }, 0)
-    // the title drifts at its own pace, and always ends with its last letters on screen
-    .fromTo(title, { x: () => innerWidth * .22 }, { x: () => Math.min(-innerWidth * .04, innerWidth * .92 - title.scrollWidth) }, 0);
-  gsap.from($$(".tile-in", sec).slice(0, 5), {
-    y: 90, opacity: 0, duration: 1.1, stagger: .08, ease: "expo.out",
-    scrollTrigger: { trigger: sec, start: "top 65%" },
-  });
-  // tabbing to a photo that is still off to the side brings it into view
+  tl.fromTo(row, { x: 0 }, { x: () => -travel(), ease: "none", duration: 1 });
   const st = tl.scrollTrigger!;
-  const onFocus = (e: FocusEvent) => {
-    const t = (e.target as Element).closest<HTMLElement>(".tile");
+  const off = new AbortController();
+  const on = (type: string, fn: (e: any) => void, opts = {}) => row.addEventListener(type, fn, { signal: off.signal, ...opts });
+
+  // tabbing to a cover that is still off to the side brings it into view
+  on("focusin", (e: FocusEvent) => {
+    const t = (e.target as Element).closest<HTMLElement>(".cover");
     if (!t?.matches(":focus-visible") || !travel()) return;
     const want = gsap.utils.clamp(0, 1, (t.offsetLeft + t.offsetWidth / 2 - innerWidth / 2) / travel());
     scrollToTarget(st.start + want * (st.end - st.start));
-  };
-  sec.addEventListener("focusin", onFocus);
-  return () => sec.removeEventListener("focusin", onFocus);
+  });
+
+  // a sideways swipe moves the row too: it drives the same page scroll (up and down stay the browser's)
+  let drag: { x: number; from: number; min: number; max: number; lastX: number; lastT: number; v: number; moved: boolean } | null = null;
+  let swiped = false;
+  on("pointerdown", (e: PointerEvent) => {
+    swiped = false;
+    if (e.pointerType === "mouse") return;
+    const from = window.scrollY;
+    drag = { x: e.clientX, from, min: Math.min(from, st.start), max: Math.max(from, st.end), lastX: e.clientX, lastT: e.timeStamp, v: 0, moved: false };
+  });
+  const aim = (y: number) => gsap.utils.clamp(drag!.min, drag!.max, y);
+  on("pointermove", (e: PointerEvent) => {
+    if (!drag) return;
+    if (!drag.moved && Math.abs(e.clientX - drag.x) < 8) return;
+    drag.moved = swiped = true;
+    const dt = e.timeStamp - drag.lastT;
+    if (dt > 0) drag.v = .6 * drag.v + .4 * ((e.clientX - drag.lastX) / dt);
+    drag.lastX = e.clientX; drag.lastT = e.timeStamp;
+    lenis?.scrollTo(aim(drag.from - (e.clientX - drag.x)), { immediate: true });
+  });
+  on("pointerup", (e: PointerEvent) => {
+    if (drag?.moved && e.timeStamp - drag.lastT < 80 && Math.abs(drag.v) > .1) {
+      lenis?.scrollTo(aim(window.scrollY - drag.v * 380), { duration: .9, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+    }
+    drag = null;
+  });
+  on("pointercancel", () => { drag = null; });
+  on("click", (e: MouseEvent) => { if (swiped) { e.preventDefault(); e.stopPropagation(); } }, { capture: true });
+  return () => off.abort();
 }
 
 /* ------------- chapters on phones, or too tall to pin: reveal per photo ---- */
@@ -780,6 +844,90 @@ function bookIn() {
 
 }
 
+/* ============================================================= albums == */
+/* The address says which album is open (#album-weddings), so the phone's Back button
+   closes it and an album can be sent to a client as a link. */
+const albumEl = $(".album") as HTMLElement;
+const behindAlbum = [$(".nav"), $("main"), $(".foot")] as HTMLElement[];
+let album: { slug: string; opener: HTMLElement | null } | null = null;
+
+function syncAlbum(opener: HTMLElement | null = null) {
+  const ch = CHAPTERS.find((c) => "#album-" + c.slug === location.hash);
+  if (ch?.slug === album?.slug) return;
+  if (!ch) return closeAlbum();
+  if (album) { // on to the next album
+    album.slug = ch.slug;
+    gsap.to(".album-body", { opacity: 0, duration: reduced ? 0 : .25, onComplete: () => { fillAlbum(ch); albumIn(0); } });
+    return;
+  }
+  album = { slug: ch.slug, opener };
+  fillAlbum(ch);
+  gsap.killTweensOf(albumEl);
+  albumEl.hidden = false;
+  albumEl.scrollTop = 0;
+  document.documentElement.classList.add("album-open");
+  behindAlbum.forEach((el) => (el.inert = true));
+  lenis?.stop();
+  $(".album-back").focus({ preventScroll: true });
+  if (reduced) return;
+  const r = opener?.querySelector(".cover-in")?.getBoundingClientRect();
+  if (lite || !r) gsap.fromTo(albumEl, { opacity: 0, clipPath: "none" }, { opacity: 1, duration: .4, ease: "power2.out" });
+  else {
+    // the cover opens out into the album
+    gsap.fromTo(albumEl, { opacity: 1, clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)` },
+      { clipPath: "inset(0px 0px 0px 0px)", duration: .9, ease: "expo.inOut", clearProps: "clipPath" });
+  }
+  albumIn(lite ? .1 : .4);
+}
+
+function fillAlbum(ch: Chapter) {
+  // uncropped photos, each dropped into the shortest column so far
+  const cols = Array.from({ length: innerWidth < 1000 ? 2 : 3 }, () => ({ h: 0, html: "" }));
+  ch.items.forEach((it, i) => {
+    const col = cols.reduce((a, b) => (b.h < a.h - .01 ? b : a));
+    const ar = it.w && it.h ? it.w / it.h : 1;
+    col.h += 1 / ar;
+    col.html += `<a class="tile" href="${esc(it.url)}" data-ch="${ch.key}" data-i="${i}" style="aspect-ratio:${ar.toFixed(4)}"
+      aria-label="${esc(ch.title)} photo ${i + 1} of ${ch.items.length}, open larger">
+      <div class="tile-in"><img${srcset(it, `${Math.round(100 / cols.length)}vw`)} src="${esc(light(it.url))}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"></div></a>`;
+  });
+  const next = CHAPTERS[(CHAPTERS.indexOf(ch) + 1) % CHAPTERS.length];
+  albumEl.setAttribute("aria-label", ch.title);
+  $(".album-body").innerHTML = `<h2 class="album-title">${esc(ch.title)}</h2>
+    <div class="album-cols">${cols.map((c) => `<div>${c.html}</div>`).join("")}</div>
+    ${next !== ch ? `<a class="album-next" href="#album-${next.slug}" aria-label="Next album: ${esc(next.title)}"><span>${esc(next.title)}</span>${ARROW}</a>` : ""}`;
+}
+
+function albumIn(delay: number) {
+  albumEl.scrollTop = 0;
+  gsap.set(".album-body", { opacity: 1 });
+  if (reduced) return;
+  gsap.from(".album-title", { y: 50, opacity: 0, duration: .9, ease: "expo.out", delay });
+  gsap.from($$(".album-cols > div"), { y: 90, opacity: 0, duration: 1.1, stagger: .08, ease: "expo.out", delay: delay + .08, clearProps: "transform" });
+}
+
+function closeAlbum() {
+  if (!album) return;
+  const { opener } = album;
+  album = null;
+  document.documentElement.classList.remove("album-open");
+  behindAlbum.forEach((el) => (el.inert = false));
+  lenis?.start();
+  opener?.focus({ preventScroll: true });
+  gsap.killTweensOf(albumEl);
+  gsap.to(albumEl, {
+    opacity: 0, duration: reduced ? 0 : .35, ease: "power2.out",
+    onComplete: () => { albumEl.hidden = true; $(".album-body").innerHTML = ""; gsap.set(albumEl, { clearProps: "all" }); },
+  });
+}
+$(".album-back").addEventListener("click", () => history.back());
+window.addEventListener("popstate", () => {
+  // Back while a photo is open only closes the photo
+  if (lbState && album) { history.pushState(null, "", "#album-" + album.slug); closeLb(); return; }
+  syncAlbum();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && album && !lbState) history.back(); });
+
 /* =========================================================== lightbox == */
 const lb = $(".lb"), lbImg = $(".lb-img"), lbBg = $(".lb-bg"), lbUi = $(".lb-ui");
 let lbState: { ch: string; i: number; opener: Element | null } | null = null;
@@ -823,7 +971,7 @@ async function openLb(ch: string, i: number) {
   lbLabel();
   lb.hidden = false;
   lenis?.stop();
-  document.body.style.overflow = "hidden";
+  if (!album) document.body.style.overflow = "hidden";
   gsap.set(lbImg, { ...fitRect(it.w, it.h), opacity: 1 });
   gsap.timeline()
     .fromTo(lbBg, { opacity: 0 }, { opacity: 1, duration: .5 })
@@ -839,7 +987,7 @@ function closeLb() {
     onComplete: () => {
       lb.hidden = true; lbState = null;
       document.body.style.overflow = "";
-      lenis?.start();
+      if (!album) lenis?.start();
       (opener as HTMLElement | null)?.focus?.({ preventScroll: true });
     },
   })
@@ -852,6 +1000,8 @@ function stepLb(dir: number) {
   const c = chapterByKey(lbState.ch);
   lbState.i = (lbState.i + dir + c.items.length) % c.items.length;
   const it = c.items[lbState.i];
+  // keep the album at the photo being viewed, so closing lands on it
+  if (album) $(`.tile[data-ch="${c.key}"][data-i="${lbState.i}"]`)?.scrollIntoView({ block: "nearest" });
   gsap.timeline()
     .to(lbImg, { x: -60 * dir, opacity: 0, duration: .25, ease: "power2.in" })
     .add(() => { lbImg.src = it.url; lbLabel(); gsap.set(lbImg, { ...fitRect(it.w, it.h), ...SHOWN, x: 60 * dir }); })

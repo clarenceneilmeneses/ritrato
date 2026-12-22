@@ -103,7 +103,7 @@ export function HeroEditor(p: EditorProps) {
 
 const WORK_STYLES: { value: WorkStyle; label: string; hint: string }[] = [
   { value: "collage", label: "Collage", hint: "All photos on one screen, dealt out like a stack of prints." },
-  { value: "sideways", label: "Sideways", hint: "One row of bigger, uncropped photos that slides past a huge title as people scroll." },
+  { value: "sideways", label: "Albums", hint: "One row with a cover for each gallery. Tapping a cover opens that album, so nobody has to scroll past the others." },
 ];
 
 export function GalleryStyleEditor(p: EditorProps) {
@@ -115,7 +115,7 @@ export function GalleryStyleEditor(p: EditorProps) {
           const on = draft.work.style === s.value;
           return (
             <div key={s.value} className={`style-choice ${on ? "on" : ""}`}>
-              <button type="button" aria-pressed={on} onClick={() => setDraft({ ...draft, work: { style: s.value } })}>
+              <button type="button" aria-pressed={on} onClick={() => setDraft({ ...draft, work: { ...draft.work, style: s.value } })}>
                 <span className={`style-art ${s.value}`} aria-hidden="true"><i /><i /><i /><i /><i /></span>
                 <strong>{s.label}{on && <em>Selected</em>}</strong>
                 <small>{s.hint}</small>
@@ -125,6 +125,13 @@ export function GalleryStyleEditor(p: EditorProps) {
           );
         })}
       </div>
+      {draft.work.style === "sideways" && (
+        <Card title="Title above the covers">
+          <Field label="Text" hint="The covers follow the order of your gallery tabs. Each cover is the gallery's first upright photo; drag another one to the front to change it.">
+            <Text value={draft.work.title} onChange={(v) => setDraft({ ...draft, work: { ...draft.work, title: v } })} maxLength={22} />
+          </Field>
+        </Card>
+      )}
       {bar}
     </Panel>
   );
@@ -301,6 +308,7 @@ export function TestimonialsEditor(p: SectionEditorProps) {
 export function GalleryEditor(p: SectionEditorProps) {
   const { draft, setDraft, bar } = useSectionDraft<GalleryContent>(p);
   const brands = p.section.type === "brands";
+  const albums = !brands && p.data.site.work.style === "sideways";
   const noun = brands ? "logo" : "photo";
   const photos = p.section.photos;
   const [order, setOrder] = useState<Photo[]>(photos);
@@ -357,13 +365,13 @@ export function GalleryEditor(p: SectionEditorProps) {
   };
 
   return (
-    <Panel title={saved.title || (brands ? "Brands" : "Gallery")} intro={brands ? "Logos of the brands Max has worked with." : "A collage of photos that deals out like a stack of prints as people scroll."}>
+    <Panel title={saved.title || (brands ? "Brands" : "Gallery")} intro={brands ? "Logos of the brands Max has worked with." : albums ? "Shown as one cover on the page. Tapping it opens all of these photos." : "A collage of photos that deals out like a stack of prints as people scroll."}>
       <Card title="Details">
         <Field label="Title"><Text value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} /></Field>
       </Card>
 
-      <Card title={`${brands ? "Logos" : "Photos"} · ${order.length}`} aside={<span className="muted">{brands ? "Drag to reorder. New logos are trimmed and turned white automatically; use one on a plain or transparent background." : "Drag to reorder. On a computer, the first and last photos become the tall side photos when both are portrait."}</span>}>
-        {isOriginal && (
+      <Card title={`${brands ? "Logos" : "Photos"} · ${order.length}`} aside={<span className="muted">{brands ? "Drag to reorder. New logos are trimmed and turned white automatically; use one on a plain or transparent background." : albums ? "Drag to reorder. The first upright photo is the cover." : "Drag to reorder. On a computer, the first and last photos become the tall side photos when both are portrait."}</span>}>
+        {isOriginal && !albums && (
           <p className="notice">This gallery uses the exact layout from the PDF. Adding, removing or reordering photos switches it to the automatic layout.</p>
         )}
         <div className={`photo-grid ${brands ? "logos" : ""}`}>
@@ -400,7 +408,7 @@ export function GalleryEditor(p: SectionEditorProps) {
         <DropZone busy={busy} onFiles={upload} />
       </Card>
 
-      {!brands && <Card title="Preview on a computer">
+      {!brands && !albums && <Card title="Preview on a computer">
         <CollagePreview content={{ ...draft, layout: saved.layout }} photos={order} />
       </Card>}
       {bar}

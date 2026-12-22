@@ -73,11 +73,11 @@ export interface Section<C = SectionContent> {
   photos: Photo[];
 }
 
-/** How every gallery is shown: the collage that deals out, or one row that slides sideways. */
+/** How every gallery is shown: the collage that deals out, or ("sideways") one row of covers that open as albums. */
 export type WorkStyle = "collage" | "sideways";
 
 export interface SiteContent {
-  work: { style: WorkStyle };
+  work: { style: WorkStyle; title: string };
   hero: { subtitle: string; photos: Pic[] };
   cta: { line1: string; line2: string; button: string };
   contact: { email: string; instagram: string; facebook: string; phone: string };
