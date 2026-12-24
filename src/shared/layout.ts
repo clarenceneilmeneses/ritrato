@@ -96,3 +96,19 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 function pct(x: number, y: number, w: number, h: number, H: number): Box {
   return [r2((x / W) * 100), r2((y / H) * 100), r2((w / W) * 100), r2((h / H) * 100)];
 }
+
+/** An album's columns, as photo indexes: each photo goes into the shortest column so far, uncropped. */
+export function albumColumns(photos: { width: number; height: number }[], count: number): number[][] {
+  const cols = Array.from({ length: count }, () => ({ h: 0, list: [] as number[] }));
+  photos.forEach((p, i) => {
+    const col = cols.reduce((a, b) => (b.h < a.h - .01 ? b : a));
+    col.h += p.width && p.height ? p.height / p.width : 1;
+    col.list.push(i);
+  });
+  return cols.map((c) => c.list);
+}
+
+/** Photos in /img/works also come in a light copy (1100 px, "-m"), so a page of them stays quick
+ *  and the full one is only fetched for big sharp screens and the viewer. */
+export const isWork = (url: string) => /^\/img\/works\/.+\.webp$/.test(url);
+export const light = (url: string) => (isWork(url) ? url.replace(/\.webp$/, "-m.webp") : url);

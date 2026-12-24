@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
-import { collageLayout } from "../shared/layout";
+import { albumColumns, collageLayout, light } from "../shared/layout";
 import type { GalleryContent, Photo } from "../shared/types";
 
 /* ------------------------------------------------------------- toasts ---- */
@@ -147,10 +147,28 @@ export function CollagePreview({ content, photos }: { content: GalleryContent; p
         const [x, y, w, h] = boxes[i];
         return (
           <div key={p.id} className="preview-tile" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}>
-            <img src={p.url} alt="" loading="lazy" />
+            <img src={light(p.url)} alt="" loading="lazy" />
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** The inside of an album: the same columns the site makes. */
+export function AlbumPreview({ photos, columns }: { photos: Photo[]; columns: number }) {
+  if (!photos.length) return <div className="preview-empty">Add photos to see the album.</div>;
+  return (
+    <div className={`preview album ${columns === 2 ? "phone" : ""}`}>
+      {albumColumns(photos, columns).map((col, c) => (
+        <div key={c}>
+          {col.map((i) => (
+            <span key={photos[i].id} style={{ aspectRatio: `${photos[i].width || 1} / ${photos[i].height || 1}` }}>
+              <img src={light(photos[i].url)} alt="" loading="lazy" /><b>{i + 1}</b>
+            </span>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

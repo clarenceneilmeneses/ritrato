@@ -85,6 +85,12 @@ export async function updatePhoto(id: string, patch: Partial<Pick<Photo, "alt" |
   check(await sb().from("photos").update(patch).eq("id", id));
 }
 
+/** Hands photos over to another gallery, after the ones already there. The files stay where they are. */
+export async function movePhotos(ids: string[], sectionId: string, startAt: number) {
+  await Promise.all(ids.map((id, i) =>
+    sb().from("photos").update({ section_id: sectionId, position: startAt + i, box: null }).eq("id", id).then(check)));
+}
+
 export async function deletePhoto(photo: Photo) {
   check(await sb().from("photos").delete().eq("id", photo.id));
   if (photo.storage_path) await removeFiles([photo.storage_path]);

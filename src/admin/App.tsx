@@ -5,9 +5,10 @@ import { supabase } from "../shared/supabase";
 import { Toasts, toast } from "./ui";
 import { Icon, type IconName } from "./icons";
 import {
-  AboutEditor, BookingEditor, EquipmentEditor, GalleryEditor, GalleryStyleEditor, HeroEditor, MarqueeEditor, SeoEditor, TestimonialsEditor, TextEditor,
+  AboutEditor, BookingEditor, EquipmentEditor, GalleryStyleEditor, HeroEditor, MarqueeEditor, SeoEditor, TestimonialsEditor, TextEditor,
   type EditorProps,
 } from "./editors";
+import { GalleryEditor } from "./gallery";
 import type {
   AboutContent, BrandsContent, EquipmentContent, Content, GalleryContent, Section, SectionContent, SectionType, TestimonialsContent, TextContent,
 } from "../shared/types";

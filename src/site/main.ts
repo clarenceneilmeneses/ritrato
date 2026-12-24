@@ -11,7 +11,7 @@ import { Draggable } from "gsap/Draggable";
 import { InertiaPlugin } from "gsap/InertiaPlugin";
 import Lenis from "lenis";
 import { coverOf, loadContent } from "../shared/content";
-import { collageLayout } from "../shared/layout";
+import { albumColumns, collageLayout, isWork, light } from "../shared/layout";
 import type {
   AboutContent, Box, BrandsContent, Content, EquipmentContent, GalleryContent, Pic, Section,
   TestimonialsContent, TextContent,
@@ -59,10 +59,6 @@ let sideways = false; // the "Gallery style" picked in the admin: one row of alb
 let CONTACT = { email: "", instagram: "", facebook: "", phone: "" };
 const chapterByKey = (k: string) => CHAPTERS.find((c) => c.key === k)!;
 
-/** Photos in /img/works also come in a light copy (1100 px, "-m"), so a page of them stays quick
- *  and the full one is only fetched for big sharp screens and the viewer. */
-const isWork = (url: string) => /^\/img\/works\/.+\.webp$/.test(url);
-const light = (url: string) => (isWork(url) ? url.replace(/\.webp$/, "-m.webp") : url);
 const srcset = (p: { url: string; w: number; h: number }, sizes: string) =>
   isWork(p.url)
     ? ` srcset="${esc(light(p.url))} ${Math.round(p.w * Math.min(1, 1100 / Math.max(p.w, p.h)))}w, ${esc(p.url)} ${p.w}w" sizes="${sizes}"`
@@ -993,19 +989,18 @@ function syncAlbum(opener: HTMLElement | null = null) {
 
 function fillAlbum(ch: Chapter) {
   // uncropped photos, each dropped into the shortest column so far
-  const cols = Array.from({ length: innerWidth < 1000 ? 2 : 3 }, () => ({ h: 0, html: "" }));
-  ch.items.forEach((it, i) => {
-    const col = cols.reduce((a, b) => (b.h < a.h - .01 ? b : a));
+  const cols = albumColumns(ch.items.map((it) => ({ width: it.w, height: it.h })), innerWidth < 1000 ? 2 : 3);
+  const tile = (i: number) => {
+    const it = ch.items[i];
     const ar = it.w && it.h ? it.w / it.h : 1;
-    col.h += 1 / ar;
-    col.html += `<a class="tile" href="${esc(it.url)}" data-ch="${ch.key}" data-i="${i}" style="aspect-ratio:${ar.toFixed(4)}"
+    return `<a class="tile" href="${esc(it.url)}" data-ch="${ch.key}" data-i="${i}" style="aspect-ratio:${ar.toFixed(4)}"
       aria-label="${esc(ch.title)} photo ${i + 1} of ${ch.items.length}, open larger">
       <div class="tile-in"><img${srcset(it, `${Math.round(100 / cols.length)}vw`)} src="${esc(light(it.url))}" alt="${esc(it.alt)}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async"></div></a>`;
-  });
+  };
   const next = CHAPTERS[(CHAPTERS.indexOf(ch) + 1) % CHAPTERS.length];
   albumEl.setAttribute("aria-label", ch.title);
   $(".album-body").innerHTML = `<h2 class="album-title">${esc(ch.title)}</h2>
-    <div class="album-cols">${cols.map((c) => `<div>${c.html}</div>`).join("")}</div>
+    <div class="album-cols">${cols.map((c) => `<div>${c.map(tile).join("")}</div>`).join("")}</div>
     ${next !== ch ? `<a class="album-next" href="#album-${next.slug}" aria-label="Next album: ${esc(next.title)}"><span>${esc(next.title)}</span>${ARROW}</a>` : ""}`;
 }
 

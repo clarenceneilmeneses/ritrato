@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { coverOf } from "../shared/content";
+import { light } from "../shared/layout";
 import * as api from "./api";
 import { Icon } from "./icons";
-import { Area, CollagePreview, DropZone, Field, IconBtn, ListEditor, SaveBar, Text, move, pickFile, toast } from "./ui";
+import { Sortable } from "./Sortable";
+import { Area, DropZone, Field, IconBtn, ListEditor, SaveBar, Text, move, toast } from "./ui";
 import type {
-  AboutContent, Content, EquipmentContent, GalleryContent, MarqueeContent, Photo, Pic, Section, SiteContent,
+  AboutContent, Content, EquipmentContent, GalleryContent, MarqueeContent, Pic, Section, SiteContent,
   TestimonialsContent, TextContent, WorkStyle,
 } from "../shared/types";
 
@@ -15,18 +16,20 @@ export interface EditorProps {
 }
 
 /** Local copy of something saved, with dirty tracking and a save action. */
-function useDraft<T>(saved: T, setDirty: (d: boolean) => void, save: (v: T) => Promise<void>, reload: () => Promise<void>) {
+export function useDraft<T>(saved: T, setDirty: (d: boolean) => void, save: (v: T) => Promise<void>, reload: () => Promise<void>,
+  /** something else that is saved along with it, like the order of the photos */
+  also?: { dirty: boolean; reset: () => void }) {
   const [draft, setDraft] = useState<T>(saved);
   const [saving, setSaving] = useState(false);
   const savedJson = JSON.stringify(saved);
   useEffect(() => setDraft(JSON.parse(savedJson)), [savedJson]);
-  const dirty = JSON.stringify(draft) !== savedJson;
+  const dirty = JSON.stringify(draft) !== savedJson || !!also?.dirty;
   useEffect(() => { setDirty(dirty); return () => setDirty(false); }, [dirty, setDirty]);
   const bar = (
     <SaveBar
       dirty={dirty}
       saving={saving}
-      onReset={() => setDraft(JSON.parse(savedJson))}
+      onReset={() => { setDraft(JSON.parse(savedJson)); also?.reset(); }}
       onSave={async () => {
         setSaving(true);
         try { await save(draft); await reload(); toast.ok("Saved. It's live on the site."); }
@@ -38,9 +41,9 @@ function useDraft<T>(saved: T, setDirty: (d: boolean) => void, save: (v: T) => P
   return { draft, setDraft, bar };
 }
 
-function Panel({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
+export function Panel({ title, intro, wide, children }: { title: string; intro?: ReactNode; wide?: boolean; children: ReactNode }) {
   return (
-    <div className="panel">
+    <div className={`panel ${wide ? "wide" : ""}`}>
       <h1 className="panel-title">{title}</h1>
       {intro && <p className="panel-intro">{intro}</p>}
       {children}
@@ -48,7 +51,7 @@ function Panel({ title, intro, children }: { title: string; intro?: ReactNode; c
   );
 }
 
-function Card({ title, children, aside }: { title?: string; children: ReactNode; aside?: ReactNode }) {
+export function Card({ title, children, aside }: { title?: string; children: ReactNode; aside?: ReactNode }) {
   return (
     <section className="card">
       {(title || aside) && <div className="card-head">{title && <h2>{title}</h2>}{aside}</div>}
@@ -83,13 +86,27 @@ export function HeroEditor(p: EditorProps) {
           <Text value={draft.hero.subtitle} onChange={(v) => setDraft({ ...draft, hero: { ...draft.hero, subtitle: v } })} />
         </Field>
       </Card>
-      <Card title={`Floating photos · ${chosen.length} of 10`} aside={<span className="muted">Click to add or remove. The order you pick is the order they fill the screen.</span>}>
+      <Card title={`Floating photos · ${chosen.length} of 10`} aside={<span className="muted">Drag these into order. The order decides which spot on the screen each one gets.</span>}>
+        <Sortable className="tiles" ids={chosen}
+          onReorder={(urls) => setDraft({ ...draft, hero: { ...draft.hero, photos: urls.map((u) => draft.hero.photos.find((x) => x.url === u)!) } })}
+          render={(url, i) => (
+            <div className="tile">
+              <img src={light(url)} alt="" draggable={false} />
+              <span className="tile-n">{i + 1}</span>
+              <button type="button" className="tile-x" data-nodrag aria-label={`Remove photo ${i + 1} from the hero`} onClick={() => setDraft({ ...draft, hero: { ...draft.hero, photos: draft.hero.photos.filter((x) => x.url !== url) } })}>
+                <span><Icon name="x" size={14} /></span>
+              </button>
+            </div>
+          )} />
+        {!chosen.length && <p className="muted">None yet. Pick some below.</p>}
+      </Card>
+      <Card title="Pick from the galleries" aside={<span className="muted">Click to add or remove.</span>}>
         <div className="pick-grid">
           {all.map(({ ph, from }) => {
             const n = chosen.indexOf(ph.url);
             return (
               <button type="button" key={ph.id} className={`pick ${n >= 0 ? "on" : ""}`} onClick={() => toggle(ph)} title={from}>
-                <img src={ph.url} alt="" loading="lazy" />
+                <img src={light(ph.url)} alt="" loading="lazy" />
                 {n >= 0 && <span className="pick-n">{n + 1}</span>}
               </button>
             );
@@ -332,158 +349,6 @@ export function EquipmentEditor(p: SectionEditorProps) {
         </Card>
       ))}
       <button type="button" className="btn ghost wide" onClick={() => setGroups([...groups, { name: "", items: [] }])}>+ Add a group</button>
-      {bar}
-    </Panel>
-  );
-}
-
-/* ====================================================== GALLERY & BRANDS == */
-/** Both are a title plus a grid of pictures; brand logos are cleaned up on upload. */
-/** Pick the photo on the gallery's cover, and which part of it shows. */
-function CoverCard({ draft, setDraft, photos }: { draft: GalleryContent; setDraft: (c: GalleryContent) => void; photos: Photo[] }) {
-  const cover = coverOf(draft, photos)!;
-  const pos = draft.coverPos ?? 50;
-  // covers are 2:3, so a photo is only ever cropped one way: at its sides, or at its top and bottom
-  const ratio = cover.width / cover.height / (2 / 3);
-  const sides = ratio > 1;
-  return (
-    <Card title="Cover" aside={<span className="muted">The picture people tap to open this album.</span>}>
-      <div className="cover-edit">
-        <div className="cover-preview">
-          <img src={cover.url} alt="" style={{ objectPosition: `${pos}% ${pos}%` }} />
-          <strong>{draft.title}</strong>
-          <span>See all →</span>
-        </div>
-        <div>
-          {Math.abs(ratio - 1) > .02 && (
-            <label className="cover-pos">
-              <span>{sides ? "Move the photo left or right" : "Move the photo up or down"}</span>
-              <input type="range" min={0} max={100} value={pos} onChange={(e) => setDraft({ ...draft, cover: cover.id, coverPos: +e.target.value })} />
-            </label>
-          )}
-          <div className="pick-grid">
-            {photos.map((ph, i) => (
-              <button type="button" key={ph.id} className={`pick ${ph.id === cover.id ? "on" : ""}`} aria-pressed={ph.id === cover.id}
-                aria-label={`Use photo ${i + 1} as the cover`} onClick={() => setDraft({ ...draft, cover: ph.id, coverPos: 50 })}>
-                <img src={ph.url} alt="" loading="lazy" />
-                {ph.id === cover.id && <span className="pick-n">✓</span>}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-export function GalleryEditor(p: SectionEditorProps) {
-  const { draft, setDraft, bar } = useSectionDraft<GalleryContent>(p);
-  const brands = p.section.type === "brands";
-  const albums = !brands && p.data.site.work.style === "sideways";
-  const noun = brands ? "logo" : "photo";
-  const photos = p.section.photos;
-  const [order, setOrder] = useState<Photo[]>(photos);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [drag, setDrag] = useState<number | null>(null);
-  useEffect(() => setOrder(photos), [photos]);
-  const saved = p.section.content as GalleryContent;
-  const isOriginal = saved.layout === "original";
-
-  /** Any change to the photos ends the PDF layout: the gallery lays itself out from then on. */
-  const leaveOriginal = async () => {
-    if (!isOriginal) return;
-    await api.updateSection(p.section.id, { content: { ...saved, layout: "auto" } });
-    setDraft({ ...draft, layout: "auto" });
-  };
-
-  const run = async (label: string, fn: () => Promise<void>, done?: string) => {
-    setBusy(label);
-    try { await fn(); await p.reload(); if (done) toast.ok(done); }
-    catch (e) { toast.error(e); await p.reload(); }
-    finally { setBusy(null); }
-  };
-
-  const upload = (files: File[]) => run(`Uploading 0 of ${files.length}…`, async () => {
-    await api.addPhotos(p.section.id, brands ? await Promise.all(files.map(api.prepareLogo)) : files, order.length, (n) => setBusy(`Uploading ${n} of ${files.length}…`));
-    await leaveOriginal();
-  }, files.length === 1 ? `Added 1 ${noun}.` : `Added ${files.length} ${noun}s.`);
-
-  const reorder = (next: Photo[]) => {
-    setOrder(next);
-    run("Saving order…", async () => {
-      await api.savePositions("photos", next.map((x) => x.id));
-      await leaveOriginal();
-    });
-  };
-
-  const remove = (ph: Photo) => {
-    if (!confirm(`Delete this ${noun}? This can't be undone.`)) return;
-    run("Deleting…", async () => {
-      await api.deletePhoto(ph);
-      await api.savePositions("photos", order.filter((x) => x.id !== ph.id).map((x) => x.id));
-      await leaveOriginal();
-    }, brands ? "Logo deleted." : "Photo deleted.");
-  };
-
-  const replace = async (ph: Photo) => {
-    const f = await pickFile();
-    if (f) run("Uploading…", async () => { await api.replacePhoto(ph, brands ? await api.prepareLogo(f) : f); }, brands ? "Logo replaced." : "Photo replaced.");
-  };
-
-  const saveAlt = (ph: Photo, alt: string) => {
-    if (alt === ph.alt) return;
-    api.updatePhoto(ph.id, { alt }).then(p.reload).catch(toast.error);
-  };
-
-  return (
-    <Panel title={saved.title || (brands ? "Brands" : "Gallery")} intro={brands ? "Logos of the brands Max has worked with." : albums ? "Shown as one cover on the page. Tapping it opens all of these photos." : "A collage of photos that deals out like a stack of prints as people scroll."}>
-      <Card title="Details">
-        <Field label="Title"><Text value={draft.title} onChange={(v) => setDraft({ ...draft, title: v })} /></Field>
-      </Card>
-
-      <Card title={`${brands ? "Logos" : "Photos"} · ${order.length}`} aside={<span className="muted">{brands ? "Drag to reorder. New logos are trimmed and turned white automatically; use one on a plain or transparent background." : albums ? "Drag to reorder. This is the order inside the album." : "Drag to reorder. On a computer, the first and last photos become the tall side photos when both are portrait."}</span>}>
-        {isOriginal && !albums && (
-          <p className="notice">This gallery uses the exact layout from the PDF. Adding, removing or reordering photos switches it to the automatic layout.</p>
-        )}
-        <div className={`photo-grid ${brands ? "logos" : ""}`}>
-          {order.map((ph, i) => (
-            <figure
-              key={ph.id}
-              className={`photo ${drag === i ? "dragging" : ""}`}
-              draggable={!busy}
-              onDragStart={() => setDrag(i)}
-              onDragEnd={() => setDrag(null)}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (drag === null || drag === i) return;
-                const next = [...order];
-                const [m] = next.splice(drag, 1);
-                next.splice(i, 0, m);
-                setDrag(null);
-                reorder(next);
-              }}
-            >
-              <div className="photo-img"><img src={ph.url} alt={ph.alt} loading="lazy" /><span className="photo-n">{i + 1}</span></div>
-              <div className="photo-tools">
-                <IconBtn label="Move left" disabled={i === 0 || !!busy} onClick={() => reorder(move(order, i, -1))}><Icon name="left" size={16} /></IconBtn>
-                <IconBtn label="Move right" disabled={i === order.length - 1 || !!busy} onClick={() => reorder(move(order, i, 1))}><Icon name="right" size={16} /></IconBtn>
-                <IconBtn label="Replace photo" disabled={!!busy} onClick={() => replace(ph)}><Icon name="replace" size={16} /></IconBtn>
-                <IconBtn label="Delete photo" tone="danger" disabled={!!busy} onClick={() => remove(ph)}><Icon name="x" size={16} /></IconBtn>
-              </div>
-              <input className="input alt" defaultValue={ph.alt} placeholder={brands ? "Brand name" : "Describe the photo (for Google & screen readers)"}
-                onBlur={(e) => saveAlt(ph, e.target.value)} />
-            </figure>
-          ))}
-        </div>
-        <DropZone busy={busy} onFiles={upload} />
-      </Card>
-
-      {albums && order.length > 0 && <CoverCard draft={draft} setDraft={setDraft} photos={order} />}
-
-      {!brands && !albums && <Card title="Preview on a computer">
-        <CollagePreview content={{ ...draft, layout: saved.layout }} photos={order} />
-      </Card>}
       {bar}
     </Panel>
   );
